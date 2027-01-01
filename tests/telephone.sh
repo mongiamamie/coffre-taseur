@@ -4,7 +4,7 @@ P=io.github.isaacbentura.coffretaseur; N=0; mkdir -p tests/out
 ok(){ echo "::notice title=ok::$1"; }
 ko(){ echo "::error title=RATE::$1"; N=1; }
 ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
-wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; ui > "tests/out/attendu-$RANDOM.xml"; return 1; }
+wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; echo "--- attendu : $1"; ui | head -c 2500; echo; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; return 1; }
 at(){ grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '; }
 tap(){ local b; b=$(ui | at "$1"); [ -z "$b" ] && { ko "bouton introuvable : $1"; return 1; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; }
 code(){ local u d b; u=$(ui); for d in $(echo "$1" | grep -o .); do b=$(echo "$u" | at "$d"); set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); done; sleep 1; tap Confirm; }
@@ -19,7 +19,7 @@ PY
 adb install -r apk/app-debug.apk || exit 1
 adb push payslip.pdf /sdcard/Download/payslip.pdf; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 3
 adb logcat -c; adb shell am start -W -n $P/.MainActivity
-wait_ui "Create my vault" && ok "bienvenue affichée" || ko "bienvenue non affichée"
+wait_ui "Create my vault" && ok "bienvenue affichée" || { ko "bienvenue non affichée"; adb logcat -d | grep -iE 'chromium|coffretaseur|AndroidRuntime' | tail -40; exit 1; }
 tap "Create my vault"; code 482915; code 482915
 wait_ui "Your recovery key" && ok "clé de secours affichée" || ko "pas de clé de secours"
 KEYS=($(ui | grep -o 'text="[0-9A-Z]\{4\}"' | cut -d'"' -f2)); echo "groupes lus : ${#KEYS[@]}"
