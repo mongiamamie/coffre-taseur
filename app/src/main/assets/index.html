@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'nonce-coffre'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Coffre Taseur</title>
+<style>
+:root{--bleu:#1F5FE0;--pale:#EAF0FD;--encre:#16202F;--gris:#5C6879;--trait:#DFE4EC;--rouge:#C2261C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:16px/1.45 system-ui,Roboto,sans-serif;color:var(--encre);background:#fff;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #9DBAF6;outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:17px;margin:26px 0 10px}p{margin:6px 0 0;color:var(--gris)}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;min-height:0}.wrap{max-width:640px;margin:0 auto;padding:18px 16px 28px}
+.bar{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--trait);flex:none}
+.bar b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.head{display:flex;align-items:center}.head h1{flex:1}
+.ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;width:100%;border-radius:14px;background:var(--bleu);color:#fff;font-weight:600;padding:8px 18px;margin-top:12px;text-align:center}
+.btn.alt{background:var(--pale);color:var(--bleu)}.btn.del{background:#FCEBE9;color:var(--rouge)}.btn:disabled{background:#E6EAF0;color:#7C8797}
+.foot{flex:none;padding:0 16px 14px;max-width:640px;width:100%;margin:0 auto}
+.field{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid #B9C2CF;border-radius:12px;margin-top:8px;background:#fff;color:inherit;-webkit-user-select:text;user-select:text}
+.find{display:flex;align-items:center;gap:10px;border:1.5px solid var(--trait);border-radius:14px;padding:0 14px;margin-top:14px;color:var(--gris)}
+.find input{flex:1;border:0;outline:0;font:inherit;padding:13px 0;min-width:0;color:var(--encre);background:none;-webkit-user-select:text;user-select:text}
+.find:focus-within{border-color:var(--bleu)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px;scrollbar-width:none}.chips.wr{flex-wrap:wrap;overflow:visible;margin:8px 0 0;padding:0}
+.chip{min-height:42px;padding:0 16px;border-radius:21px;border:1.5px solid var(--trait);white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px}
+.chip svg{width:20px;height:20px}.chip[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.tile{border-radius:18px;padding:16px;background:var(--pale);min-height:122px;display:flex;flex-direction:column}
+.tile svg{width:30px;height:30px;color:var(--bleu)}.tile b{margin-top:auto;padding-top:12px;line-height:1.25}.tile small{color:var(--gris);font-size:14px}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 0;border-bottom:1px solid var(--trait)}
+.row>span{flex:1;min-width:0}.row b{display:block;font-weight:600;overflow-wrap:anywhere}.row small{display:block;color:var(--gris);font-size:14px}
+.row>svg{color:var(--bleu)}
+.th{width:54px;height:68px;border-radius:8px;border:1px solid var(--trait);background:#F4F6F9;flex:none;overflow:hidden;display:grid;place-items:center;color:var(--gris)}
+.th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.note{display:flex;gap:12px;align-items:center;width:100%;background:#FFF5DC;color:#5E4300;border-radius:14px;padding:13px 14px;margin-top:16px;font-size:15px}
+.sw{width:52px;height:32px;border-radius:16px;background:#8A95A5;position:relative;flex:none;transition:background .15s}
+.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:4px;left:4px;transition:transform .15s}
+[aria-checked=true] .sw{background:var(--bleu)}[aria-checked=true] .sw:after{transform:translateX(20px)}
+.pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 24px;text-align:center;min-height:0;overflow:auto}
+.pad>svg{width:44px;height:44px;color:var(--bleu);margin-bottom:10px}.pad p{max-width:340px;min-height:24px}.pad p.bad{color:var(--rouge)}
+.dots{display:flex;gap:11px;height:16px;margin:20px 0}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #A9B4C4}.dots i.on{background:var(--bleu);border-color:var(--bleu)}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:10px 18px}.keys button{height:62px;border-radius:31px;background:#F2F5FA;font-size:26px;text-align:center;display:grid;place-items:center}
+.keys button:active{background:#D5E1FB}.keys .no{background:none}
+.pad .btn{max-width:264px}.link{color:var(--bleu);font-weight:600;min-height:48px;padding:0 12px;margin-top:4px;text-align:center}
+.key{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.key span{background:var(--pale);border-radius:12px;padding:14px 4px;text-align:center;font:600 21px/1.2 ui-monospace,monospace;letter-spacing:.06em}
+.key small{display:block;font:12px system-ui;color:var(--gris);margin-bottom:4px;letter-spacing:0}
+.mono{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+#pages{flex:1;overflow:auto;background:#E9EDF3;min-height:0;touch-action:pan-x pan-y}#sheetw{padding:10px;width:100%;margin:0 auto}
+.pg{background:#fff;margin:0 auto 10px;box-shadow:0 1px 8px #16202f24;overflow:hidden}.pg img{width:100%;display:block}
+.empty{text-align:center;padding:48px 20px;color:var(--gris)}
+#veil{position:fixed;inset:0;background:#16202f73;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#sheet{background:#fff;border-radius:22px 22px 0 0;padding:22px 20px 20px;width:100%;max-width:560px;max-height:92%;overflow:auto}#sheet h2{margin:0 0 6px;font-size:20px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;width:max-content;max-width:88%;text-align:center;pointer-events:none}
+#busy{position:fixed;inset:0;background:#ffffffd9;display:grid;place-items:center;z-index:8;font-weight:600;text-align:center;padding:20px}
+@media(max-height:620px){.keys button{height:50px}.dots{margin:12px 0}.pad>svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="busy" role="status" hidden></div>
+<script nonce="coffre">
+'use strict';
+const $=s=>document.getElementById(s), app=$('app');
+const T={fr:{
+tag:'Vos documents, protégés et toujours sur vous.',create:'Créer mon coffre',restore:'Restaurer une sauvegarde',
+p1:'Chiffrés sur ce téléphone',p1b:'Illisibles sans votre code ou votre empreinte.',p2:'Aucun accès à Internet',p2b:'L’application ne peut rien envoyer toute seule.',p3:'Rangés par type',p3b:'Identité, permis, fiches de paye, santé…',
+code1:'Choisissez un code',code1b:'De 6 à 12 chiffres, différent de celui du téléphone.',code2:'Retapez le code',weak:'Trop facile à deviner. Évitez les suites et les répétitions.',diff:'Les deux codes sont différents. Recommencez.',ok:'Valider',
+recT:'Votre clé de secours',recB:'Notez-la sur papier et gardez-la en lieu sûr. Elle sert si vous oubliez votre code, et pour ouvrir une sauvegarde sur un autre téléphone.',recW:'Sans le code ni cette clé, personne ne pourra ouvrir vos documents, pas même nous.',recOk:'Je l’ai notée',
+chkT:'Vérifions votre clé',chk:n=>'Tapez le groupe n° '+n+' de votre clé de secours.',chkNo:'Ce n’est pas le bon groupe. Regardez votre papier.',see:'Revoir la clé',
+unlock:'Entrez votre code',bad:n=>'Code incorrect.'+(n>0&&n<4?' Encore '+n+(n>1?' essais':' essai')+' avant une attente.':''),wait:s=>'Trop d’essais. Réessayez dans '+s+'.',forgot:'Code oublié ?',bio:'Empreinte ou visage',pendN:n=>n>1?n+' documents à ranger':'1 document à ranger',
+recIn:'Entrez votre clé de secours',recInB:'Les 24 caractères notés à la création du coffre. Les tirets sont facultatifs.',recBad:'Cette clé n’ouvre pas le coffre. Vérifiez chaque caractère.',next:'Continuer',newCode:'Choisissez un nouveau code',
+device:'La protection du téléphone a changé. Utilisez votre clé de secours.',bioChanged:'Les empreintes du téléphone ont changé. Entrez votre code, puis réactivez l’empreinte dans les réglages.',
+bioT:'Ouvrir avec l’empreinte ?',bioB:'Plus rapide au quotidien. Votre code reste demandé si les empreintes du téléphone changent.',yes:'Activer',later:'Plus tard',
+search:'Rechercher',all:'Tous',add:'Ajouter un document',settings:'Réglages',lock:'Verrouiller',others:'Types encore vides',docs:n=>n>1?n+' documents':n+' document',none:'Aucun document trouvé.',first:'Votre coffre est prêt. Ajoutez un premier document, ou choisissez Coffre Taseur depuis le bouton Partager d’une autre application.',emptyT:'Aucun document ici pour le moment.',
+bkNote:'Pas encore de sauvegarde. Si ce téléphone est perdu, vos documents le seront aussi.',bkOld:'Votre coffre a changé depuis la dernière sauvegarde.',
+impT:n=>n>1?'Ranger '+n+' documents':'Ranger le document',name:'Nom',type:'Type',who:'Pour qui ?',whoNone:'Personne en particulier',newP:'Ajouter',store:'Ranger dans le coffre',prog:(i,n)=>'Chiffrement '+i+' sur '+n+'…',
+done:n=>n>1?n+' documents rangés':'Document rangé',delT:'Supprimer l’original ?',delB:n=>'La copie dans le coffre est vérifiée. '+(n>1?'Les originaux restent lisibles':'L’original reste lisible')+' par d’autres applications tant qu’'+(n>1?'ils sont':'il est')+' sur le téléphone.',delY:'Supprimer l’original',delYn:'Supprimer les originaux',keep:'Garder',delDone:'Original supprimé. Pensez aux copies en ligne ou dans vos messages.',delNo:'Impossible de supprimer. Faites-le depuis l’application d’origine.',manual:'L’original est resté dans l’application d’origine. Pensez à le supprimer.',
+failN:n=>n>1?n+' documents n’ont pas pu être rangés':'1 document n’a pas pu être rangé',big:'Document trop lourd (200 Mo maximum).',
+share:'Partager',more:'Plus',openW:'Ouvrir avec une autre application',copy:'Enregistrer une copie',edit:'Modifier les informations',del:'Supprimer',shB:'Le document sera lisible par l’application choisie et par le destinataire.',noPrev:'Pas d’aperçu pour ce document.',copied:'Copie enregistrée. Elle n’est pas protégée par le coffre.',delQ:'Supprimer ce document ?',delQb:'Il sera effacé du coffre. Cette action est définitive.',cancel:'Annuler',save:'Enregistrer',noteF:'Note',pagesN:n=>n>1?n+' pages':'1 page',
+sec:'Sécurité',chCode:'Changer le code',cur:'Entrez votre code actuel',chDone:'Code changé',delay:'Verrouillage en quittant l’application',d0:'Immédiat',d60:'Après 1 minute',d300:'Après 5 minutes',newRec:'Nouvelle clé de secours',newRecB:'L’ancienne n’ouvrira plus ce coffre, mais ouvrira toujours les anciennes sauvegardes.',recDone:'Nouvelle clé enregistrée',
+bk:'Sauvegarde',exp:'Exporter mon coffre',expNever:'Jamais fait',expAt:d=>'Dernière : '+d,expT:'Exporter mon coffre',expB:'Un fichier chiffré contenant tous vos documents. Enregistrez-le ailleurs que sur ce téléphone : Google Drive, ordinateur ou clé USB. Il s’ouvre uniquement avec votre clé de secours.',expGo:'Choisir l’emplacement',expOk:'Sauvegarde terminée et vérifiée',
+org:'Organisation',people:'Personnes',types:'Types de documents',addT:'Ajouter un type',addP:'Ajouter une personne',ren:'Renommer',remT:'Supprimer ce type ?',remTb:'Ses documents iront dans « Autres ».',remP:'Supprimer cette personne ?',remPb:'Ses documents restent dans le coffre, sans nom.',about:'Coffre Taseur n’a pas accès à Internet et ne collecte aucune donnée.',
+rsB:'Choisissez le fichier « .coffre » exporté depuis votre ancien téléphone.',rsBad:'Ce fichier n’est pas une sauvegarde de Coffre Taseur, ou il est abîmé.',rsKey:'Entrez la clé de secours de cette sauvegarde',rsBadK:'Cette clé n’ouvre pas la sauvegarde.',rsOk:n=>n>1?n+' documents restaurés':n+' document restauré',
+fail:'L’opération a échoué. Réessayez.',work:'Un instant…',back:'Retour',erase:'Effacer',size:['o','Ko','Mo'],
+t_id:'Identité',t_licence:'Permis de conduire',t_pay:'Fiches de paye',t_work:'Travail',t_diploma:'Diplômes',t_home:'Logement',t_bill:'Factures',t_health:'Santé',t_tax:'Impôts',t_bank:'Banque',t_insurance:'Assurances',t_car:'Véhicule',t_warranty:'Garanties',t_school:'Scolarité',t_other:'Autres'
+},en:{
+tag:'Your documents, protected and always with you.',create:'Create my vault',restore:'Restore a backup',
+p1:'Encrypted on this phone',p1b:'Unreadable without your code or fingerprint.',p2:'No internet access',p2b:'The app can’t send anything on its own.',p3:'Sorted by type',p3b:'ID, driving licence, payslips, health…',
+code1:'Choose a code',code1b:'6 to 12 digits, different from your phone’s code.',code2:'Enter the code again',weak:'Too easy to guess. Avoid sequences and repeats.',diff:'The two codes don’t match. Start again.',ok:'Confirm',
+recT:'Your recovery key',recB:'Write it down on paper and keep it somewhere safe. You need it if you forget your code, and to open a backup on another phone.',recW:'Without the code or this key, nobody can open your documents, not even us.',recOk:'I’ve written it down',
+chkT:'Let’s check your key',chk:n=>'Type group '+n+' of your recovery key.',chkNo:'That isn’t the right group. Check your paper.',see:'Show the key again',
+unlock:'Enter your code',bad:n=>'Wrong code.'+(n>0&&n<4?' '+n+(n>1?' tries':' try')+' left before a wait.':''),wait:s=>'Too many tries. Try again in '+s+'.',forgot:'Forgot your code?',bio:'Fingerprint or face',pendN:n=>n>1?n+' documents to store':'1 document to store',
+recIn:'Enter your recovery key',recInB:'The 24 characters you wrote down when creating the vault. Dashes are optional.',recBad:'This key doesn’t open the vault. Check every character.',next:'Continue',newCode:'Choose a new code',
+device:'This phone’s protection has changed. Use your recovery key.',bioChanged:'This phone’s fingerprints have changed. Enter your code, then turn fingerprint back on in settings.',
+bioT:'Open with your fingerprint?',bioB:'Faster every day. Your code is still needed if this phone’s fingerprints change.',yes:'Turn on',later:'Later',
+search:'Search',all:'All',add:'Add a document',settings:'Settings',lock:'Lock',others:'Types still empty',docs:n=>n===1?'1 document':n+' documents',none:'No documents found.',first:'Your vault is ready. Add a first document, or pick Coffre Taseur from another app’s Share button.',emptyT:'No documents here yet.',
+bkNote:'No backup yet. If this phone is lost, your documents are lost too.',bkOld:'Your vault has changed since the last backup.',
+impT:n=>n>1?'Store '+n+' documents':'Store the document',name:'Name',type:'Type',who:'Who is it for?',whoNone:'Nobody in particular',newP:'Add',store:'Store in the vault',prog:(i,n)=>'Encrypting '+i+' of '+n+'…',
+done:n=>n>1?n+' documents stored':'Document stored',delT:'Delete the original?',delB:n=>'The copy in the vault has been checked. Other apps can still read the original'+(n>1?'s while they are':' while it is')+' on this phone.',delY:'Delete the original',delYn:'Delete the originals',keep:'Keep',delDone:'Original deleted. Remember copies online or in your messages.',delNo:'Couldn’t delete it. Do it from the original app.',manual:'The original is still in the app it came from. Remember to delete it.',
+failN:n=>n>1?n+' documents couldn’t be stored':'1 document couldn’t be stored',big:'Document too large (200 MB maximum).',
+share:'Share',more:'More',openW:'Open with another app',copy:'Save a copy',edit:'Edit details',del:'Delete',shB:'The app you choose and the recipient will be able to read the document.',noPrev:'No preview for this document.',copied:'Copy saved. It isn’t protected by the vault.',delQ:'Delete this document?',delQb:'It will be erased from the vault. This can’t be undone.',cancel:'Cancel',save:'Save',noteF:'Note',pagesN:n=>n>1?n+' pages':'1 page',
+sec:'Security',chCode:'Change the code',cur:'Enter your current code',chDone:'Code changed',delay:'Lock when leaving the app',d0:'Immediately',d60:'After 1 minute',d300:'After 5 minutes',newRec:'New recovery key',newRecB:'The old one will no longer open this vault, but will still open older backups.',recDone:'New key saved',
+bk:'Backup',exp:'Export my vault',expNever:'Never done',expAt:d=>'Last: '+d,expT:'Export my vault',expB:'One encrypted file with all your documents. Save it somewhere other than this phone: Google Drive, a computer or a USB stick. It only opens with your recovery key.',expGo:'Choose where to save',expOk:'Backup finished and checked',
+org:'Organisation',people:'People',types:'Document types',addT:'Add a type',addP:'Add a person',ren:'Rename',remT:'Delete this type?',remTb:'Its documents will move to “Other”.',remP:'Delete this person?',remPb:'Their documents stay in the vault, without a name.',about:'Coffre Taseur has no internet access and collects no data.',
+rsB:'Choose the “.coffre” file exported from your old phone.',rsBad:'This file isn’t a Coffre Taseur backup, or it’s damaged.',rsKey:'Enter this backup’s recovery key',rsBadK:'This key doesn’t open the backup.',rsOk:n=>n===1?'1 document restored':n+' documents restored',
+fail:'Something went wrong. Try again.',work:'One moment…',back:'Back',erase:'Erase',size:['B','KB','MB'],
+t_id:'Identity',t_licence:'Driving licence',t_pay:'Payslips',t_work:'Work',t_diploma:'Diplomas',t_home:'Housing',t_bill:'Bills',t_health:'Health',t_tax:'Taxes',t_bank:'Bank',t_insurance:'Insurance',t_car:'Vehicle',t_warranty:'Warranties',t_school:'School',t_other:'Other'
+}};
+const lang=(navigator.language||'en').startsWith('fr')?'fr':'en',L=T[lang];document.documentElement.lang=lang;
+const I={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',back:'<path d="M19 12H5m6-6-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',erase:'<path d="M9 5h12v14H9l-6-7zM12 9l6 6m0-6-6 6"/>',bio:'<path d="M12 11v3c0 3-1 5-2 7M8 20c1-2 1-4 1-6v-3a3 3 0 0 1 6 0c0 4 0 6-1 10M5 17c1-2 1-3 1-6a6 6 0 0 1 12 0c0 3 0 5-.5 8M4 8a9 9 0 0 1 16 0"/>',wifi:'<path d="m3 3 18 18M8.500 16.500a5 5 0 0 1 7 0M5 12.500a10 10 0 0 1 5-2.700M19 12.500a10 10 0 0 0-2-1.500M2 9a15 15 0 0 1 4-2.600M22 9a15 15 0 0 0-11-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',save:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',out:'<path d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/>',people:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4 2 20h20zM12 10v4m0 3v.01"/>',
+id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c0-2 6-2 6 0M15 10h3M15 14h3"/>',licence:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10 11 3.500 9M14 11l6.500-2"/>',pay:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM15 8.500a3.500 3.500 0 1 0 0 5M8 10h5M8 12.500h5"/>',work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',diploma:'<path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',bill:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',health:'<path d="M12 20S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 11-9 11z"/>',tax:'<path d="M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18"/>',bank:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',insurance:'<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4"/>',car:'<path d="M4 17v-5l2-6h12l2 6v5zM4 12h16M6 17v2M18 17v2M7.500 14.500v.01M16.500 14.500v.01"/>',warranty:'<circle cx="12" cy="9" r="6"/><path d="m8 14-1 7 5-3 5 3-1-7"/>',school:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',other:'<path d="M3 6h7l2 3h9v11H3z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]||I.other}</svg>`;
+/* Tout texte venant d'un fichier ou d'une saisie passe par esc avant d'être affiché. */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TYPES=['id','licence','pay','work','diploma','home','bill','health','tax','bank','insurance','car','warranty','school','other'];
+const blank=()=>({v:1,docs:[],types:TYPES.map(id=>({id})),people:[],lastExport:null,changes:0});
+
+/* ---------- Dialogue avec Android ---------- */
+const waitR={};let seq=0;
+window.onReply=(id,r)=>{const f=waitR[id];delete waitR[id];f&&f(r)};
+const call=(m,a={})=>new Promise(f=>{waitR[++seq]=f;window.Android?Android.call(seq,m,JSON.stringify(a)):f({ok:false,why:'demo'})});
+async function busy(txt,p){$('busy').textContent=txt||L.work;$('busy').hidden=false;try{return await p}finally{$('busy').hidden=true}}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3600)}
+
+/* ---------- Écrans ---------- */
+let S={},D=null,back=null,acts={},sheetActs={},alive=0;
+function show(html,a={},onBack=null){closeSheet();app.innerHTML=html;acts=a;back=onBack;alive++}
+const run=(set,e)=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[k,...v]=b.dataset.a.split(':');set[k]&&set[k](v.join(':'),b)};
+app.addEventListener('click',e=>run(acts,e));$('sheet').addEventListener('click',e=>run(sheetActs,e));
+$('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
+function sheet(html,a={}){$('sheet').innerHTML=html;sheetActs={close:closeSheet,...a};$('veil').hidden=false}
+function closeSheet(){$('veil').hidden=true;$('sheet').innerHTML=''}
+window.onBack=()=>{if(!$('busy').hidden)return true;if(!$('veil').hidden){closeSheet();return true}if(back){back();return true}return false};
+const ic=(a,i,l)=>`<button class="ic" data-a="${a}" aria-label="${l}">${svg(i)}</button>`;
+const top_=(t,right='')=>`<div class="bar">${ic('back','back',L.back)}<b>${esc(t)}</b>${right}</div>`;
+const btn=(a,t,c='',x='')=>`<button class="btn ${c}" data-a="${a}" ${x}>${t}</button>`;
+const ask=(t,b,y,f,c='')=>sheet(`<h2>${t}</h2><p>${b}</p>${btn('y',y,c)}${btn('close',L.cancel,'alt')}`,{y:()=>{closeSheet();f()}});
+
+/* Clavier maison : le code ne passe jamais par le clavier du téléphone. */
+function pad({title,sub='',bad='',bio=false,link='',wait=0,onCode,onBio,onLink,onBack}){
+  let c='',w=wait,tick;
+  show(`<div class="pad">${svg('lock')}<h1>${title}</h1><p id="msg" class="${bad?'bad':''}">${bad||sub}</p><div class="dots" id="dots"></div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="k:${n}">${n}</button>`).join('')}${bio?`<button class="no" data-a="bio" aria-label="${L.bio}">${svg('bio')}</button>`:'<span></span>'}<button data-a="k:0">0</button><button class="no" data-a="del" aria-label="${L.erase}">${svg('erase')}</button></div>
+  ${btn('ok',L.ok,'','id="okb" disabled')}${link?`<button class="link" data-a="link">${link}</button>`:''}</div>`,
+  {k:n=>{if(w<=0&&c.length<12){c+=n;draw()}},del:()=>{c=c.slice(0,-1);draw()},ok:()=>{const v=c;c='';draw();onCode(v)},bio:onBio,link:onLink},onBack);
+  const mine=alive;
+  const draw=()=>{$('dots').innerHTML=Array.from({length:Math.max(6,c.length)},(_,i)=>`<i class="${i<c.length?'on':''}"></i>`).join('');$('okb').disabled=c.length<6||w>0};
+  const left=()=>{if(alive!==mine)return clearInterval(tick);$('msg').className='bad';if(w<=0){clearInterval(tick);$('msg').className='';$('msg').textContent=sub}else $('msg').textContent=L.wait(w>=60?Math.ceil(w/60)+' min':w+' s');draw();w--};
+  draw();if(w>0){left();tick=setInterval(left,1000)}
+}
+const weak=c=>/^(\d)\1+$/.test(c)||'01234567890123'.includes(c)||'98765432109876'.includes(c)||/^(\d\d)\1+$/.test(c)||/^(\d{3})\1+$/.test(c);
+function chooseCode(title,done,onBack,bad=''){pad({title,sub:L.code1b,bad,onBack,onCode:c=>weak(c)?chooseCode(title,done,onBack,L.weak):pad({title:L.code2,onBack:()=>chooseCode(title,done,onBack),onCode:d=>d===c?done(c):chooseCode(title,done,onBack,L.diff)})})}
+function askCode(title,onBack,act){const go=(bad='',wait=0)=>pad({title,bad,wait,onBack,onCode:async c=>{const r=await busy('',act(c));if(r.ok)return;go(r.why==='code'?L.bad(r.left):r.why==='device'?L.device:L.fail,r.wait||0)}});go()}
+
+/* Clé de secours : affichée, puis un groupe est vérifié avant de continuer. */
+function showKey(key,done,onBack){
+  const g=key.split('-');
+  show(`<div class="scroll"><div class="wrap"><h1>${L.recT}</h1><p>${L.recB}</p><div class="key">${g.map((x,i)=>`<span><small>${i+1}</small>${x}</span>`).join('')}</div><div class="note">${svg('warn')}<span>${L.recW}</span></div></div></div><div class="foot">${btn('ok',L.recOk)}</div>`,{ok:()=>{
+    const n=Math.floor(Math.random()*6);
+    form(L.chkT,L.chk(n+1),4,v=>{if(norm(v)!==g[n])return L.chkNo;done()},()=>showKey(key,done,onBack),L.see)}},onBack);
+}
+const norm=v=>v.toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+function form(title,sub,len,act,onBack,link){
+  show(`<div class="bar">${ic('back','back',L.back)}</div><div class="scroll"><div class="wrap"><h1>${title}</h1><p>${sub}</p><input class="field mono" id="f" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" maxlength="${len>4?40:8}" aria-label="${title}"><p id="err" style="color:var(--rouge)"></p>${btn('go',L.next)}${link?`<button class="link" data-a="back">${link}</button>`:''}</div></div>`,
+  {back:onBack,go:async()=>{$('err').textContent='';const m=await act($('f').value);if(m&&$('err'))$('err').textContent=m}},onBack);$('f').focus();
+}
+
+/* ---------- Création, ouverture, secours ---------- */
+async function boot(){
+  S=await call('boot');if(!S.ok)return welcome();
+  if(!S.exists)welcome();else if(S.open)enter();else{locked();if(S.bioOn&&!S.wait)bioUnlock()}
+}
+const point=(i,a,b)=>`<div class="row">${svg(i)}<span><b>${a}</b><small>${b}</small></span></div>`;
+function welcome(){show(`<div class="scroll"><div class="wrap" style="padding-top:40px"><h1>Coffre Taseur</h1><p>${L.tag}</p><div style="margin-top:24px">${point('lock',L.p1,L.p1b)}${point('wifi',L.p2,L.p2b)}${point('other',L.p3,L.p3b)}</div></div></div><div class="foot">${btn('new',L.create)}${btn('rest',L.restore,'alt')}</div>`,{new:create,rest:restore})}
+function create(){chooseCode(L.code1,async code=>{const r=await call('prepare');if(!r.ok)return toast(L.fail);showKey(r.key,async()=>{const c=await busy('',call('create',{code,index:JSON.stringify(blank())}));if(!c.ok)return void toast(L.fail);await enter();offerBio()},welcome)},welcome)}
+function offerBio(){if(S.bio&&!S.bioOn)sheet(`<h2>${L.bioT}</h2><p>${L.bioB}</p>${btn('y',L.yes)}${btn('close',L.later,'alt')}`,{y:async()=>{closeSheet();await setBio(true)}})}
+async function setBio(on){const r=await call(on?'bioOn':'bioOff');if(r.ok)S.bioOn=on;else if(r.why!=='cancel')toast(L.fail)}
+function locked(bad='',wait=S.wait){
+  pad({title:L.unlock,sub:S.pending?L.pendN(S.pending):'',bad,wait,bio:S.bioOn,link:L.forgot,onBio:bioUnlock,onLink:recover,onCode:async code=>{
+    const r=await busy('',call('unlock',{code}));if(r.ok)return enter();
+    locked(r.why==='code'?L.bad(r.left):r.why==='device'?L.device:L.fail,r.wait||0)}});
+}
+async function bioUnlock(){const r=await call('bioUnlock');if(r.ok)return enter();if(r.why==='bioChanged'){S.bioOn=false;locked(L.bioChanged,0)}else if(r.why!=='cancel')toast(L.fail)}
+function recover(){form(L.recIn,L.recInB,24,async key=>{const r=await busy('',call('recover',{key}));if(!r.ok)return r.why==='key'?L.recBad:L.fail;
+  chooseCode(L.newCode,async code=>{const q=await busy('',call('resetCode',{code}));if(!q.ok)return toast(L.fail);S.wait=0;await enter();toast(L.chDone)},()=>call('lock'))},()=>locked())}
+function restore(){ask(L.restore,L.rsB,L.next,async()=>{
+  const r=await call('restorePick');if(r.why==='cancel')return;if(!r.ok)return toast(L.rsBad);
+  form(L.rsKey,L.recInB,24,async key=>{const o=await busy('',call('restoreOpen',{key}));if(!o.ok)return o.why==='key'?L.rsBadK:L.rsBad;
+    chooseCode(L.newCode,async code=>{const q=await busy('',call('restoreInstall',{code}));if(!q.ok)return toast(L.fail);await enter();toast(L.rsOk(o.count));offerBio()},welcome)},welcome)})}
+async function enter(){const r=await busy('',call('index'));if(!r.ok)return toast(L.fail);D=JSON.parse(r.index);who=null;query='';home();checkPending()}
+async function save(change=true){if(change)D.changes++;const r=await call('saveIndex',{index:JSON.stringify(D)});if(!r.ok)toast(L.fail);return r.ok}
+
+/* ---------- Accueil ---------- */
+let who=null,query='';
+const tName=t=>t.name||L['t_'+t.id]||t.id,typeOf=d=>D.types.find(t=>t.id===d.type)||D.types.find(t=>t.id==='other');
+const day=s=>new Date(s).toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'numeric',month:'short',year:'numeric'});
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const weigh=n=>n<1024?n+' '+L.size[0]:n<1048576?Math.round(n/1024)+' '+L.size[1]:(n/1048576).toFixed(1).replace('.',lang==='fr'?',':'.')+' '+L.size[2];
+const mine=()=>D.docs.filter(d=>who===null||d.person===who);
+function home(){
+  const bk=D.docs.length&&(!D.lastExport||D.changes>=10);
+  show(`<div class="scroll"><div class="wrap"><div class="head"><h1>Coffre Taseur</h1>${ic('lock','lock',L.lock)}${ic('set','gear',L.settings)}</div>
+  <label class="find">${svg('find')}<input id="q" type="text" autocomplete="off" placeholder="${L.search}" aria-label="${L.search}"></label>
+  ${D.people.length?`<div class="chips"><button class="chip" data-a="who" aria-pressed="${who===null}">${L.all}</button>${D.people.map((p,i)=>`<button class="chip" data-a="who:${i}" aria-pressed="${who===p}">${esc(p)}</button>`).join('')}</div>`:''}
+  ${bk?`<button class="note" data-a="exp">${svg('save')}<span>${D.lastExport?L.bkOld:L.bkNote}</span></button>`:''}<div id="list"></div></div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,
+  {lock:()=>call('lock'),set:settings,who:i=>{who=i===''?null:D.people[i];home()},type:openType,doc:id=>openDoc(id,home),add:pick,exp:()=>exportAll()});
+  $('q').value=query;$('q').oninput=e=>{query=e.target.value;list()};list();
+}
+function list(){
+  const q=plain(query.trim()),all=mine();
+  if(q){const f=all.filter(d=>q.split(/\s+/).every(w=>plain([d.name,tName(typeOf(d)),d.person||'',d.note||''].join(' ')).includes(w)));$('list').innerHTML=f.length?rows(f):`<div class="empty">${L.none}</div>`;return thumbs()}
+  const n=t=>all.filter(d=>typeOf(d)===t).length,full=D.types.filter(n),none=D.types.filter(t=>!n(t));
+  $('list').innerHTML=(full.length?`<div class="tiles">${full.map(t=>`<button class="tile" data-a="type:${esc(t.id)}">${svg(t.id)}<b>${esc(tName(t))}</b><small>${L.docs(n(t))}</small></button>`).join('')}</div>`:D.docs.length?'':`<p style="margin-top:20px">${L.first}</p>`)+
+  (none.length?`<h2>${L.others}</h2><div class="chips wr">${none.map(t=>`<button class="chip" data-a="type:${esc(t.id)}">${svg(t.id)}${esc(tName(t))}</button>`).join('')}</div>`:'');
+}
+const rows=a=>[...a].sort((x,y)=>y.added.localeCompare(x.added)).map(d=>`<button class="row" data-a="doc:${d.id}"><span class="th" data-th="${d.id}" style="flex:none">${svg(d.type)}</span><span><b>${esc(d.name)}</b><small>${[d.person&&esc(d.person),day(d.added)].filter(Boolean).join(' · ')}</small></span></button>`).join('');
+const cache={};
+function thumbs(){const o=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;o.unobserve(e.target);const id=e.target.dataset.th;if(!cache[id]){const r=await call('thumb',{id});if(!r.ok)return;cache[id]=r.jpeg}e.target.innerHTML=`<img alt="" src="data:image/jpeg;base64,${cache[id]}">`}));app.querySelectorAll('[data-th]').forEach(e=>o.observe(e))}
+function openType(id){const t=D.types.find(x=>x.id===id),a=mine().filter(d=>typeOf(d)===t);
+  show(`${top_(tName(t))}<div class="scroll"><div class="wrap" style="padding-top:6px">${a.length?rows(a):`<div class="empty">${L.emptyT}</div>`}</div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,{back:home,doc:x=>openDoc(x,()=>openType(id)),add:()=>pick(id)},home);thumbs()}
+
+/* ---------- Ajout ---------- */
+async function pick(type){const r=await call('pick');if(r.why==='cancel')return;if(r.why)return toast(L.fail);const p=await call('pending');if(p.ok&&p.files.length)importForm(p.files,type)}
+window.onPending=()=>{if(D)checkPending();else{S.pending=1;call('boot').then(r=>{if(r.exists&&!r.open&&!D){S.pending=r.pending;if($('msg')&&!$('msg').className)$('msg').textContent=L.pendN(r.pending)}})}};
+async function checkPending(){const p=await call('pending');if(p.ok&&p.files.length)importForm(p.files)}
+const GUESS=[['pay',/paye|paie|salaire|payslip|bulletin/],['licence',/permis|licen[cs]e/],['id',/passe?port|cni|identite|sejour|livret|naissance|identity/],['tax',/impot|fiscal|taxe|\btax/],['insurance',/assurance|attestation.*(auto|habitation)|insurance/],['health',/ordonnance|vitale|mutuelle|vaccin|medical|sante|analyse/],['home',/bail|loyer|quittance|logement|rent\b/],['bank',/\brib\b|releve|banque|iban|bank/],['car',/carte.?grise|controle.?technique|vehicule/],['diploma',/diplome|diploma|releve.*notes/],['school',/scolar|ecole|college|lycee|school/],['warranty',/garantie|warranty/],['work',/contrat.*travail|\bcdi\b|\bcdd\b|employeur/],['bill',/facture|invoice|\bbill/]];
+const guess=n=>{const p=plain(n).replace(/_/g,' '),g=GUESS.find(([k,r])=>r.test(p)&&D.types.some(t=>t.id===k));return g?g[0]:'other'};
+const bare=n=>n.replace(/\.[a-z0-9]{2,5}$/i,'').replace(/_/g,' ').trim()||n;
+function picker(st,withName){return `${withName?`<h2>${L.name}</h2><input class="field" id="nm" autocomplete="off" maxlength="120" value="${esc(st.name)}" aria-label="${L.name}">`:''}
+  <h2>${L.type}</h2><div class="chips wr" id="ty">${D.types.map(t=>`<button class="chip" data-a="ty:${esc(t.id)}" aria-pressed="${st.type===t.id}">${svg(t.id)}${esc(tName(t))}</button>`).join('')}</div>
+  <h2>${L.who}</h2><div class="chips wr" id="pe">${D.people.length?`<button class="chip" data-a="pe" aria-pressed="${!st.person}">${L.whoNone}</button>`:''}${D.people.map((p,i)=>`<button class="chip" data-a="pe:${i}" aria-pressed="${st.person===p}">${esc(p)}</button>`).join('')}<button class="chip" data-a="np">${svg('plus')}${L.newP}</button></div>`}
+const picks=(st,again)=>{const keepIn=()=>{if($('nm'))st.name=$('nm').value;if($('nt'))st.note=$('nt').value};return{ty:(v,b)=>{st.type=v;press(b)},pe:(v,b)=>{st.person=v===''?null:D.people[v];press(b)},np:()=>{keepIn();prompt_(L.addP,'',async v=>{if(!D.people.includes(v))D.people.push(v);st.person=v;await save();again()})}}};
+const press=b=>{b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function prompt_(title,val,f){sheet(`<h2>${title}</h2><input class="field" id="pv" maxlength="40" autocomplete="off" value="${esc(val)}" aria-label="${title}">${btn('y',L.save)}${btn('close',L.cancel,'alt')}`,{y:()=>{const v=$('pv').value.trim();if(!v)return;closeSheet();f(v)}});$('pv').focus()}
+function importForm(files,type,st){
+  const one=files.length===1;st=st||{name:bare(files[0].name),type:type||guess(files[0].name),person:who,note:''};
+  const quit=()=>{call('dropPending');home()};
+  show(`${top_(L.impT(files.length))}<div class="scroll"><div class="wrap" style="padding-top:0">${one?'':`<p style="margin-top:14px">${files.map(f=>esc(f.name)).join('<br>')}</p>`}${picker(st,one)}</div></div><div class="foot">${btn('go',L.store)}</div>`,
+  {back:quit,...picks(st,()=>importForm(files,type,st)),go:async()=>{
+    const good=[];let big=false;if(one)st.name=$('nm').value.trim()||bare(files[0].name);
+    for(let i=0;i<files.length;i++){const r=await busy(files.length>1?L.prog(i+1,files.length):L.work,call('import',{i}));if(!r.ok){big=big||r.why==='big';continue}
+      const ext=(files[i].name.match(/\.[a-z0-9]{2,5}$/i)||[''])[0].toLowerCase();good.push(i);
+      D.docs.push({id:r.id,name:one?st.name:bare(files[i].name),ext,type:st.type,person:st.person,note:'',mime:r.mime,size:r.size,pages:r.pages,added:new Date().toISOString()})}
+    if(good.length&&!await save()){await enter();return}
+    const bad=files.length-good.length,del=good.filter(i=>files[i].deletable);home();
+    if(bad)toast(big?L.big:L.failN(bad));else toast(L.done(good.length));
+    if(!del.length){call('dropPending');if(good.length)sheet(`<h2>${L.done(good.length)}</h2><p>${L.manual}</p>${btn('close','OK')}`);return}
+    sheet(`<h2>${L.delT}</h2><p>${L.delB(del.length)}</p>${btn('y',del.length>1?L.delYn:L.delY)}${btn('n',L.keep,'alt')}`,{n:()=>{closeSheet();call('dropPending')},y:async()=>{closeSheet();let ok=true;for(const i of del)ok=(await call('deleteOriginal',{i})).ok&&ok;call('dropPending');toast(ok?L.delDone:L.delNo)}})}},quit);
+}
+
+/* ---------- Lecture ---------- */
+const fileName=d=>d.name.replace(/[\\/:*?"<>|]/g,' ')+(d.ext||{'application/pdf':'.pdf','image/jpeg':'.jpg','image/png':'.png'}[d.mime]||'');
+async function openDoc(id,from){
+  const d=D.docs.find(x=>x.id===id);const r=await busy('',call('open',{id,mime:d.mime}));if(!r.ok)return toast(L.fail);
+  const leave=()=>{call('close');from()},a={id,name:fileName(d),mime:d.mime};
+  const share=()=>sheet(`<h2>${L.share}</h2><p>${L.shB}</p>${btn('y',L.share)}${btn('close',L.cancel,'alt')}`,{y:()=>{closeSheet();call('share',a)}});
+  const row=(k,i,t)=>`<button class="row" data-a="${k}">${svg(i)}<span><b>${t}</b></span></button>`;
+  const more=()=>sheet(`<h2>${esc(d.name)}</h2><p>${[esc(tName(typeOf(d))),d.person&&esc(d.person),d.pages&&d.mime==='application/pdf'?L.pagesN(d.pages):'',weigh(d.size),day(d.added)].filter(Boolean).join(' · ')}</p>${d.note?`<p>${esc(d.note)}</p>`:''}${row('e','pen',L.edit)}${row('o','out',L.openW)}${row('c','save',L.copy)}${row('d','trash',L.del)}`,{
+    e:()=>{closeSheet();call('close');editDoc(d,from)},o:()=>{closeSheet();call('openWith',a)},c:async()=>{closeSheet();const q=await call('saveCopy',a);if(q.ok)toast(L.copied);else if(q.why!=='cancel')toast(L.fail)},
+    d:()=>ask(L.delQ,L.delQb,L.del,async()=>{await call('close');D.docs=D.docs.filter(x=>x!==d);if(await save())await call('delete',{id});delete cache[id];from()},'del')});
+  show(`${top_(d.name,ic('share','share',L.share)+ic('more','more',L.more))}<div id="pages"><div id="sheetw"></div></div>`,{back:leave,share,more,o:()=>call('openWith',a)},leave);
+  if(r.kind==='other'){$('sheetw').innerHTML=`<div class="empty">${L.noPrev}${btn('o',L.openW,'alt')}</div>`;return}
+  const P=$('pages'),W=$('sheetw'),rat=r.kind==='pdf'?r.ratios:[0],width=Math.min(2000,Math.round(P.clientWidth*(devicePixelRatio||1)*1.5));
+  W.innerHTML=rat.map((x,i)=>`<div class="pg" data-n="${i}" style="${x?'aspect-ratio:1/'+x:'min-height:200px'}"></div>`).join('');
+  const o=new IntersectionObserver(es=>es.forEach(async e=>{const g=e.target;g.near=e.isIntersecting;if(!g.near){if(rat[g.dataset.n])g.innerHTML='';return}if(g.firstChild)return;const q=await call('page',{n:+g.dataset.n,width});if(q.ok&&g.near)g.innerHTML=`<img alt="" src="data:image/jpeg;base64,${q.jpeg}">`}),{root:P,rootMargin:'120%'});
+  W.querySelectorAll('.pg').forEach(g=>o.observe(g));zoom(P,W);
+}
+function zoom(P,W){let z=1,d0=0,z0=1,last=0;
+  const set=(n,x,y)=>{n=Math.max(1,Math.min(5,n));const b=P.getBoundingClientRect();x-=b.left;y-=b.top;const fx=(P.scrollLeft+x)/z,fy=(P.scrollTop+y)/z;z=n;W.style.width=z*100+'%';P.scrollLeft=fx*z-x;P.scrollTop=fy*z-y};
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  P.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z;e.preventDefault()}},{passive:false});
+  P.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const t=e.touches;set(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
+  P.addEventListener('touchend',()=>{d0=0});
+  P.addEventListener('click',e=>{const n=Date.now();if(n-last<300){set(z>1?1:2.5,e.clientX,e.clientY);last=0}else last=n})}
+function editDoc(d,from,st){st=st||{name:d.name,type:typeOf(d).id,person:d.person,note:d.note||''};const q=()=>openDoc(d.id,from);
+  show(`${top_(L.edit)}<div class="scroll"><div class="wrap" style="padding-top:0">${picker(st,true)}<h2>${L.noteF}</h2><input class="field" id="nt" autocomplete="off" maxlength="300" value="${esc(st.note)}" aria-label="${L.noteF}"></div></div><div class="foot">${btn('go',L.save)}</div>`,
+  {back:q,...picks(st,()=>editDoc(d,from,st)),go:async()=>{Object.assign(d,{name:$('nm').value.trim()||d.name,note:$('nt').value.trim(),type:st.type,person:st.person});await save();q()}},q)}
+
+/* ---------- Réglages ---------- */
+function settings(){
+  const row=(k,i,t,s='')=>`<button class="row" data-a="${k}">${svg(i)}<span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></button>`;
+  show(`${top_(L.settings)}<div class="scroll"><div class="wrap" style="padding-top:0"><h2>${L.sec}</h2>
+  ${S.bio?`<button class="row" role="switch" aria-checked="${!!S.bioOn}" data-a="bio">${svg('bio')}<span><b>${L.bio}</b></span><span class="sw" style="flex:none"></span></button>`:''}
+  ${row('code','lock',L.chCode)}${row('delay','clock',L.delay,L['d'+(S.delay||0)])}${row('rec','key',L.newRec)}
+  <h2>${L.bk}</h2>${row('exp','save',L.exp,D.lastExport?L.expAt(day(D.lastExport)):L.expNever)}
+  <h2>${L.org}</h2>${row('people','people',L.people,D.people.map(esc).join(', '))}${row('types','other',L.types)}<p style="margin-top:24px;font-size:14px">${L.about}<br>Version 1.0</p></div></div>`,{
+    back:home,bio:async(_,b)=>{await setBio(!S.bioOn);b.setAttribute('aria-checked',!!S.bioOn)},
+    code:()=>{let cur;askCode(L.cur,settings,async c=>{const r=await call('checkCode',{code:c});if(r.ok){cur=c;chooseCode(L.newCode,async n=>{const q=await busy('',call('changeCode',{current:cur,code:n}));settings();toast(q.ok?L.chDone:L.fail)},settings)}return r})},
+    delay:()=>sheet(`<h2>${L.delay}</h2>`+[0,60,300].map(s=>btn('s:'+s,L['d'+s],(S.delay||0)===s?'':'alt')).join(''),{s:async v=>{const r=await call('delay',{seconds:+v});if(r.ok)S.delay=+v;settings()}}),
+    rec:()=>ask(L.newRec,L.newRecB,L.next,()=>askCode(L.cur,settings,async c=>{const r=await call('newRecovery',{code:c});if(r.ok)showKey(r.key,async()=>{const q=await call('keepRecovery');if(q.ok){D.lastExport=null;await save()}settings();toast(q.ok?L.recDone:L.fail)},settings);return r})),
+    exp:()=>exportAll(),people:()=>manage('people'),types:()=>manage('types')},home)}
+function exportAll(){ask(L.expT,L.expB,L.expGo,async()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');const r=await busy('',call('export',{name:`Coffre-Taseur-${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}.coffre`}));
+  if(r.ok){D.lastExport=n.toISOString();D.changes=0;await save(false);home();toast(L.expOk)}else if(r.why!=='cancel')toast(L.fail)})}
+function manage(k){const P=k==='people',items=P?D.people.map(x=>({name:x})):D.types;
+  show(`${top_(P?L.people:L.types)}<div class="scroll"><div class="wrap" style="padding-top:6px">${items.map((t,i)=>`<button class="row" data-a="it:${i}">${svg(P?'people':t.id)}<span><b>${esc(P?t.name:tName(t))}</b></span></button>`).join('')}</div></div><div class="foot">${btn('add',svg('plus')+(P?L.addP:L.addT))}</div>`,{back:settings,
+  add:()=>prompt_(P?L.addP:L.addT,'',async v=>{if(P){if(!D.people.includes(v))D.people.push(v)}else D.types.splice(-1,0,{id:'x'+Date.now(),name:v});await save();manage(k)}),
+  it:i=>{const t=items[i],n=P?t.name:tName(t);sheet(`<h2>${esc(n)}</h2>${btn('r',L.ren)}${!P&&t.id==='other'?'':btn('d',L.del,'del')}${btn('close',L.cancel,'alt')}`,{
+    r:()=>prompt_(L.ren,n,async v=>{if(P){if(v!==n&&D.people.includes(v))return;D.people[i]=v;D.docs.forEach(d=>{if(d.person===n)d.person=v})}else t.name=v;await save();manage(k)}),
+    d:()=>ask(P?L.remP:L.remT,P?L.remPb:L.remTb,L.del,async()=>{if(P){D.people.splice(i,1);D.docs.forEach(d=>{if(d.person===n)d.person=null});if(who===n)who=null}else{D.docs.forEach(d=>{if(d.type===t.id)d.type='other'});D.types.splice(i,1)}await save();manage(k)},'del')})}},settings)}
+boot();
+</script>
+</body>
+</html>

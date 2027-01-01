@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coffre Taseur</string>
+    <string name="bio_title">Ouvrir votre coffre</string>
+    <string name="bio_code">Utiliser le code</string>
+</resources>

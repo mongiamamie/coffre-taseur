@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coffre Taseur</string>
+    <string name="bio_title">Open your vault</string>
+    <string name="bio_code">Use the code</string>
+</resources>

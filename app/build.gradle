@@ -1,0 +1,26 @@
+plugins { id "com.android.application" }
+android {
+    namespace "io.github.isaacbentura.coffretaseur"
+    compileSdk 36
+    defaultConfig {
+        applicationId "io.github.isaacbentura.coffretaseur"
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        // Clé publique de test : les APK d'essai s'installent les uns par-dessus les autres.
+        // Ne jamais l'utiliser pour Google Play.
+        debug {
+            storeFile file("test.keystore")
+            storePassword "android"
+            keyAlias "androiddebugkey"
+            keyPassword "android"
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
