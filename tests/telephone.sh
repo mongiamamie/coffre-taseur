@@ -78,7 +78,7 @@ adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "
 S=$(ui | grep -o 'class="android.widget.EditText"[^>]*bounds="[^"]*"' | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $S; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input text "a"; sleep 4; adb shell input keyevent 111; sleep 2
 tap "card [^\"]*"; wait_ui "More"; ui | grep -qE 'text="[0-9] / [2-9]"' && ok "position dans la liste" || ko "pas de position dans la liste"
 T1=$(ui | grep -oE 'text="[0-9] / [2-9]"'); case "$T1" in *'"1 /'*) adb shell input swipe 900 1200 150 1220 200;; *) adb shell input swipe 150 1200 900 1220 200;; esac; sleep 3
-T2=$(ui | grep -oE 'text="[0-9] / [2-9]"'); adb logcat -d | grep -o 'GESTE.*' | head -30; [ -n "$T2" ] && [ "$T1" != "$T2" ] && ok "document suivant avec le doigt : $T1 puis $T2" || ko "glisser sans effet : $T1 $T2"
+T2=$(ui | grep -oE 'text="[0-9] / [2-9]"'); [ -n "$T2" ] && [ "$T1" != "$T2" ] && ok "document suivant avec le doigt : $T1 puis $T2" || ko "glisser sans effet : $T1 $T2"
 adb shell input keyevent 4; sleep 2; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "Enter your code"; code 482915; wait_ui "Add a document"
 tap "File"; wait_ui "in the order you want"; tap "payslip [^\"]*"; tap "card [^\"]*"; tap "Continue with 2 documents"; wait_ui "Watermark" && ok "dossier ouvert" || ko "dossier non ouvert"; sleep 2
 tap "Save a copy"; wait_ui 'text="SAVE"\|text="Save"' || ko "emplacement non proposé"; ui | grep -q 'text="SAVE"' && tap SAVE || tap Save; sleep 6
