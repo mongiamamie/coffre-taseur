@@ -29,7 +29,7 @@ final class Vault {
     static final int ROUNDS = 300_000;
     private static final String PARAMS = "coffre.properties";
     private static final String INDEX = "index";
-    private static final String NAMES = "index|[a-f0-9]{32}(\\.v)?";
+    private static final String NAMES = "index|[a-f0-9]{32}(\\.[vt])?";
 
     /** Protection liée à l'appareil (Android Keystore). */
     interface DeviceSeal {
@@ -174,6 +174,7 @@ final class Vault {
     void delete(String id) throws IOException {
         file(id).delete();
         file(id + ".v").delete();
+        file(id + ".t").delete();
     }
 
     /** Écriture en une fois : en cas de coupure, l'index précédent reste intact. */
@@ -193,7 +194,7 @@ final class Vault {
         if (all == null) return;
         for (File f : all) {
             String n = f.getName();
-            boolean blob = n.matches("[a-f0-9]{32}(\\.v)?");
+            boolean blob = n.matches("[a-f0-9]{32}(\\.[vt])?");
             if (n.endsWith(".tmp") || blob && !keep.contains(n.substring(0, 32))) f.delete();
         }
     }

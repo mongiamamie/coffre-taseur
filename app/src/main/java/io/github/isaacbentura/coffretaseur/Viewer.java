@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.ImageDecoder;
 import android.graphics.pdf.PdfRenderer;
 import android.os.ParcelFileDescriptor;
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -56,6 +55,13 @@ final class Viewer implements Closeable {
     int pages() { return pdf != null ? pdf.getPageCount() : image != null ? 1 : 0; }
 
     byte[] jpeg(int page, int width, int quality) throws IOException {
+        Bitmap b = bitmap(page, width);
+        byte[] out = Scan.jpeg(b, quality);
+        b.recycle();
+        return out;
+    }
+
+    Bitmap bitmap(int page, int width) throws IOException {
         Bitmap b;
         if (pdf != null) {
             try (PdfRenderer.Page p = pdf.openPage(page)) {
@@ -74,10 +80,7 @@ final class Viewer implements Closeable {
                 d.setTargetSize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)));
             });
         }
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        b.compress(Bitmap.CompressFormat.JPEG, quality, out);
-        b.recycle();
-        return out.toByteArray();
+        return b;
     }
 
     @Override

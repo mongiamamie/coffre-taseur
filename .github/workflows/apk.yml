@@ -12,6 +12,11 @@ jobs:
         with: { gradle-version: 8.14.3 }
       - run: bash tests/coffre.sh
       - run: gradle :app:assembleDebug --no-daemon
+      - name: Aucun accès à Internet
+        run: |
+          A=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1)
+          $A/aapt dump permissions app/build/outputs/apk/debug/app-debug.apk; ls -l app/build/outputs/apk/debug/app-debug.apk
+          ! $A/aapt dump permissions app/build/outputs/apk/debug/app-debug.apk | grep -E 'INTERNET|NETWORK'
       - uses: actions/upload-artifact@v4
         with: { name: coffre-taseur-test-apk, path: app/build/outputs/apk/debug/app-debug.apk }
   telephone:
@@ -26,7 +31,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, target: default, arch: x86_64, profile: pixel_6, script: bash tests/telephone.sh }
+        with: { api-level: 34, target: default, arch: x86_64, profile: pixel_6, emulator-options: "-no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated", script: bash tests/telephone.sh }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: ecrans-de-test, path: tests/out }

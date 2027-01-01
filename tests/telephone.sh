@@ -11,16 +11,22 @@ tap(){ local b; b=$(ui | at "$1"); [ -z "$b" ] && ko "bouton introuvable : $1"; 
 code(){ local u d b; u=$(ui); for d in $(echo "$1" | grep -o .); do b=$(echo "$u" | at "$d"); set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); done; sleep 1; tap Confirm; }
 
 python3 - <<'PY'
-objs=[b"<</Type/Catalog/Pages 2 0 R>>",b"<</Type/Pages/Kids[3 0 R]/Count 1>>",b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",b"<</Length 50>>stream\nBT /F 20 Tf 30 350 Td (FICHE SECRETE 4711) Tj ET  \nendstream",b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
-o=b"%PDF-1.4\n";x=[]
-for i,b in enumerate(objs): x.append(len(o));o+=b"%d 0 obj"%(i+1)+b+b"endobj\n"
-s=len(o);o+=b"xref\n0 6\n0000000000 65535 f \n"+b"".join(b"%010d 00000 n \n"%v for v in x)+b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF"%s
-open("payslip.pdf","wb").write(o)
+import datetime as D
+def pdf(name,lines):
+    t=b"BT /F 15 Tf 30 360 Td 24 TL "+b"".join(b"(%s) Tj T* "%l.encode() for l in lines)+b"ET"
+    objs=[b"<</Type/Catalog/Pages 2 0 R>>",b"<</Type/Pages/Kids[3 0 R]/Count 1>>",b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 400]/Contents 4 0 R/Resources<</Font<</F 5 0 R>>>>>>",b"<</Length %d>>stream\n"%len(t)+t+b"\nendstream",b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>"]
+    o=b"%PDF-1.4\n";x=[]
+    for i,b in enumerate(objs): x.append(len(o));o+=b"%d 0 obj"%(i+1)+b+b"endobj\n"
+    s=len(o);o+=b"xref\n0 6\n0000000000 65535 f \n"+b"".join(b"%010d 00000 n \n"%v for v in x)+b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF"%s
+    open(name,"wb").write(o)
+pdf("payslip.pdf",["FICHE SECRETE 4711","BULLETIN DE PAIE","Periode du 01/11/2026 au 30/11/2026","Net a payer 2000,00"])
+e=D.date.today()+D.timedelta(days=100); open("expire","w").write(e.isoformat())
+pdf("card.pdf",["CARTE NATIONALE D'IDENTITE","Date de naissance","12/08/1990","Date d'expiration",e.strftime("%d/%m/%Y")])
 PY
 # L'émulateur est lent : on attend qu'il soit calme et on masque les messages « ne répond pas » des autres applications.
 adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 20
 adb install -r apk/app-debug.apk || exit 1
-adb push payslip.pdf /sdcard/Download/payslip.pdf; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 3
+adb push payslip.pdf card.pdf /sdcard/Download/; adb shell pm grant $P android.permission.CAMERA; adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 3
 adb logcat -c
 for i in 1 2 3; do adb shell am start -W -n $P/.MainActivity; sleep 8; adb shell dumpsys window | grep mCurrentFocus | grep -q $P && break; adb shell input keyevent 4; done
 wait_ui "Create my vault" && ok "bienvenue affichée" || { ko "bienvenue non affichée"; }
@@ -30,8 +36,9 @@ KEYS=($(ui | grep -o 'text="[0-9A-Z]\{4\}"' | cut -d'"' -f2)); echo "groupes lus
 tap "I.ve written it down"; sleep 1
 G=$(ui | grep -o 'group [1-6]' | head -1 | grep -o '[1-6]'); adb shell input text "${KEYS[$((G-1))]}"; sleep 1; adb shell input keyevent 111; sleep 1; tap Continue
 wait_ui "Your vault is ready" && ok "coffre créé" || ko "coffre non créé"
-tap "Add a document"; wait_ui "payslip.pdf" && ok "sélecteur de fichiers ouvert" || ko "fichier absent du sélecteur"
+tap "Add a document"; tap "Choose a file"; wait_ui "payslip.pdf" && ok "sélecteur de fichiers ouvert" || ko "fichier absent du sélecteur"
 tap "payslip.pdf"; wait_ui "Store in the vault" && ok "document choisi" || ko "document non reçu"
+ui | grep -qE 'November 2026|2026-11' && ok "mois de paye lu dans le document" || ko "mois de paye non lu"
 tap "Store in the vault"; wait_ui "Delete the original?" && ok "document chiffré et vérifié" || ko "document non rangé"
 tap "Delete the original"; sleep 3
 adb shell ls /sdcard/Download | grep -q payslip && ko "original toujours là" || ok "original supprimé du téléphone"
@@ -48,4 +55,25 @@ CR=$(adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*Uncaught" | head -3); [ 
 tap "Payslips[^\"]*"; tap "payslip [^\"]*"; wait_ui "More"; tap "Share"; sleep 1
 B=$(ui | grep -o 'text="Share"[^>]*bounds="[^"]*"' | tail -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 5
 adb shell dumpsys activity activities | grep -qi chooser && ok "fenêtre de partage ouverte" || ko "partage non ouvert"
+# Étape 2 : date d'expiration, rappel, scan
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "Enter your code"; code 482915; wait_ui "Add a document"
+tap "Add a document"; tap "Choose a file"; wait_ui "card.pdf"; tap "card.pdf"; wait_ui "Store in the vault" || ko "carte non reçue"
+E=$(cat expire); ui | grep -qE "$E|$(date -d $E +%d/%m/%Y)|$(date -d $E +%m/%d/%Y)|$(date -d $E '+%b %-d, %Y')" && ok "date d'expiration lue : $E" || ko "date d'expiration non lue"
+tap "Store in the vault"; wait_ui "Delete the original?"; tap Keep; wait_ui "Get reminders?" && ok "rappels proposés" || ko "rappels non proposés"; tap "Turn on"
+adb shell run-as $P cat shared_prefs/rappels.xml; adb shell "run-as $P grep -c $E shared_prefs/rappels.xml" | grep -q 1 && ok "rappel programmé" || ko "rappel non programmé"
+adb root >/dev/null; sleep 4; adb wait-for-device
+tap "Add a document"; tap "Scan with the camera"; sleep 8
+d(){ ui | grep -o "content-desc=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '; }
+B=$(d "Take the photo"); [ -z "$B" ] && ko "appareil photo non ouvert"; set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2))
+wait_ui "Done (1)" && ok "photo prise" || ko "photo non prise"
+tap "Done (1)"; wait_ui "Whiten" && ok "page affichée pour recadrage" || ko "page scannée non affichée"
+tap Whiten; sleep 2; tap Crop; wait_ui "Place the 4 points" && ok "recadrage ouvert" || ko "recadrage non ouvert"; tap Confirm; wait_ui "Whiten"
+tap Continue; wait_ui "Store in the vault" && ok "scan transformé en PDF" || ko "scan non transformé"; tap "Store in the vault"; wait_ui "Document stored\|Add a document"
+adb shell content query --uri content://media/external/images/media --projection _id | grep -q "No result" && ok "aucune photo dans la galerie" || ko "photo laissée dans la galerie"
+adb shell "run-as $P grep -rlE 'SECRETE|payslip|NATIONALE|IDENTITE' files cache shared_prefs app_webview no_backup databases" 2>/dev/null | grep . && ko "texte lisible trouvé" || ok "texte lu : rien de lisible hors du coffre"
+adb shell input keyevent 3; adb shell settings put global auto_time 0
+T=$(date -d "$E -3 months +1 day" +%m%d1200%Y); adb shell date $T; sleep 3
+adb shell cmd jobscheduler run -f $P 1; sleep 5
+adb shell dumpsys notification --noredact | grep -q "A document expires in 3 months" && ok "notification 3 mois avant" || { adb shell date; ko "pas de notification"; }
+adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep . && ko "plantage" || ok "aucun plantage à l'étape 2"
 exit $N

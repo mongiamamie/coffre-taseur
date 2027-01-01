@@ -1,5 +1,6 @@
 package io.github.isaacbentura.coffretaseur;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -9,6 +10,7 @@ import android.content.IntentFilter;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Bitmap;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
@@ -31,12 +33,18 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import com.google.android.gms.tasks.Tasks;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -50,14 +58,16 @@ import org.json.JSONObject;
 
 /** Affiche l'interface (assets/index.html) et exécute ses demandes : coffre, empreinte, import, partage. */
 public class MainActivity extends Activity {
-    private static final int PICK = 1, EXPORT = 2, RESTORE = 3, COPY = 4;
+    private static final int PICK = 1, EXPORT = 2, RESTORE = 3, COPY = 4, SCAN = 5;
     private static final long MAX_DOC = 200L << 20;
     private static final long GRACE = 5 * 60_000;    // le temps de choisir un fichier ou de partager
     private static final long IDLE = 5 * 60_000;     // sans toucher l'écran
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService work = Executors.newSingleThreadExecutor();
-    private final Runnable lockNow = this::lock;
+    /** La lecture du texte prend du temps : elle ne doit pas bloquer l'écran. */
+    private final ExecutorService slow = Executors.newSingleThreadExecutor();
+    private final Runnable lockNow = this::timeout;
     private Device device;
     private Vault vault;
     private WebView web;
@@ -106,6 +116,7 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
         registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        ScanActivity.onLeave = this::leave;
         receive(getIntent());
         showWeb();
     }
@@ -148,10 +159,24 @@ public class MainActivity extends Activity {
         work.execute(() -> {
             vault.lock();
             closeViewer();
+            Scan.clear();
             recovered = false;
             newRecovery = null;
         });
         if (!isDestroyed()) showWeb();
+    }
+
+    private void timeout() {
+        long idle = ScanActivity.idle();
+        if (idle >= 0 && idle < GRACE) lockAfter(GRACE - idle); else lock();
+    }
+
+    /** L'utilisateur a quitté l'application. */
+    private void leave() {
+        external = false;
+        if (!vault.isOpen()) return;
+        long delay = device.prefs.getInt("delai", 0) * 1000L;
+        if (delay == 0) lock(); else lockAfter(delay);
     }
 
     private void lockAfter(long ms) {
@@ -169,9 +194,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (!vault.isOpen()) return;
-        long delay = external ? GRACE : device.prefs.getInt("delai", 0) * 1000L;
-        if (delay == 0) lock(); else lockAfter(delay);
+        if (!external) leave();
+        else if (vault.isOpen()) lockAfter(GRACE);
     }
 
     @Override
@@ -194,6 +218,8 @@ public class MainActivity extends Activity {
         vault.lock();
         work.execute(this::closeViewer);
         work.shutdown();
+        slow.shutdown();
+        ScanActivity.onLeave = null;
         web.destroy();
         super.onDestroy();
     }
@@ -297,7 +323,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void call(int id, String method, String args) {
             if (born != epoch) return;
-            work.execute(() -> {
+            (method.equals("read") ? slow : work).execute(() -> {
                 if (born != epoch) return;
                 JSONObject r;
                 try {
@@ -429,6 +455,74 @@ public class MainActivity extends Activity {
             case "import":
                 open();
                 return importOne(pending.get(a.getInt("i")));
+            case "scan":
+                open();
+                if (!a.optBoolean("more")) Scan.clear();
+                launch(id, SCAN, new Intent(this, ScanActivity.class));
+                return null;
+            case "scanInfo":
+                open();
+                return ok().put("count", Scan.copy().size());
+            case "scanView": { // page redressée, ou photo d'origine avec ses coins
+                open();
+                Scan s = Scan.copy().get(a.getInt("i"));
+                if (a.optBoolean("raw")) {
+                    JSONArray q = new JSONArray();
+                    for (float f : s.corners) q.put(f);
+                    return ok().put("jpeg", b64(s.original())).put("corners", q);
+                }
+                Bitmap b = s.flat(1500);
+                return ok().put("jpeg", b64(Scan.jpeg(b, 85))).put("clean", s.clean);
+            }
+            case "scanEdit": {
+                open();
+                Scan s = Scan.copy().get(a.getInt("i"));
+                if (a.has("corners")) {
+                    float[] q = new float[8];
+                    for (int i = 0; i < 8; i++) q[i] = (float) Math.max(0, Math.min(1, a.getJSONArray("corners").getDouble(i)));
+                    if (!Imaging.convex(q)) return no("corners");
+                    s.corners = q;
+                }
+                if (a.optBoolean("turn")) s.turn();
+                if (a.has("clean")) s.clean = a.getBoolean("clean");
+                if (a.optBoolean("remove")) synchronized (Scan.PAGES) { Scan.PAGES.remove(s); }
+                return ok();
+            }
+            case "scanStore": {
+                open();
+                String doc = Vault.newId();
+                long size = vault.write(doc, new ByteArrayInputStream(Scan.pdf()), MAX_DOC);
+                JSONObject r = finishImport(doc, size, "application/pdf");
+                Scan.clear();
+                return r;
+            }
+            case "scanDrop":
+                Scan.clear();
+                return ok();
+            case "read":
+                open();
+                return ok().put("text", readText(a.getString("id"), a.getString("mime")));
+            case "texts": {
+                open();
+                JSONObject all = new JSONObject();
+                JSONArray ids = a.getJSONArray("ids");
+                for (int i = 0; i < ids.length(); i++) {
+                    if (!vault.has(ids.getString(i) + ".t")) continue;
+                    try (Blob.Reader r = vault.read(ids.getString(i) + ".t")) {
+                        all.put(ids.getString(i), new String(r.bytes(), StandardCharsets.UTF_8));
+                    }
+                }
+                return ok().put("texts", all);
+            }
+            case "reminders":
+                open();
+                ReminderJob.sync(this, a.getJSONArray("list"));
+                return ok();
+            case "askNotify":
+                if (Build.VERSION.SDK_INT >= 33) {
+                    main.post(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
+                }
+                return ok();
             case "deleteOriginal":
                 try {
                     return DocumentsContract.deleteDocument(getContentResolver(), pending.get(a.getInt("i")))
@@ -560,7 +654,11 @@ public class MainActivity extends Activity {
             if (in == null) return no("error");
             size = vault.write(id, in, MAX_DOC);
         }
-        String mime = getContentResolver().getType(uri);
+        return finishImport(id, size, getContentResolver().getType(uri));
+    }
+
+    /** Relit le document chiffré et prépare son aperçu. */
+    private JSONObject finishImport(String id, long size, String mime) throws Exception {
         int pages = 0;
         try {
             byte[] head = new byte[5];
@@ -584,6 +682,25 @@ public class MainActivity extends Activity {
             throw e;
         }
         return ok().put("id", id).put("size", size).put("mime", mime).put("pages", pages);
+    }
+
+    // --- Lecture du texte, sur le téléphone ---
+
+    private String readText(String id, String mime) throws Exception {
+        StringBuilder out = new StringBuilder();
+        Viewer v = new Viewer(this, vault.read(id), mime);
+        try (TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)) {
+            for (int i = 0; i < Math.min(v.pages(), 8) && out.length() < 30_000; i++) {
+                Bitmap b = v.bitmap(i, 1900);
+                out.append(Tasks.await(reader.process(InputImage.fromBitmap(b, 0))).getText()).append('\n');
+                b.recycle();
+            }
+        } finally {
+            v.close();
+        }
+        String text = out.length() > 30_000 ? out.substring(0, 30_000) : out.toString();
+        vault.write(id + ".t", new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), MAX_DOC);
+        return text;
     }
 
     // --- Empreinte ---
@@ -659,6 +776,10 @@ public class MainActivity extends Activity {
         int at = epoch;
         if (result != RESULT_OK || data == null) {
             reply(at, id, no("cancel"));
+            return;
+        }
+        if (request == SCAN) {
+            reply(at, id, new JSONObject());
             return;
         }
         if (request == PICK) {

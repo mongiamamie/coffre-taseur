@@ -3,4 +3,16 @@
     <string name="app_name">Coffre Taseur</string>
     <string name="bio_title">Open your vault</string>
     <string name="bio_code">Use the code</string>
+    <string name="scan_cancel">Cancel</string>
+    <string name="scan_light">Light</string>
+    <string name="scan_hint">Place the document on a dark background</string>
+    <string name="scan_shoot">Take the photo</string>
+    <string name="scan_done">Done (%1$d)</string>
+    <string name="scan_denied">Allow the camera in the app settings to scan.</string>
+    <string name="scan_failed">The photo failed. Try again.</string>
+    <string name="due_channel">Expiry dates</string>
+    <string name="due_one">A document expires in 3 months</string>
+    <string name="due_many">Some documents expire soon</string>
+    <string name="due_soon">A document expires soon</string>
+    <string name="due_open">Open your vault to see it.</string>
 </resources>

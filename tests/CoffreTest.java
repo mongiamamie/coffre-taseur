@@ -88,6 +88,22 @@ public class CoffreTest {
         ok(fails(() -> w.read("../coffre/index")), "chemin piégé refusé");
         w.clean(Collections.singleton(text)); ok(w.has(text) && !w.has(mid) && w.readIndex() != null, "nettoyage des restes d'import");
         byte[] mk = w.exportKey(); w.lock(); ok(w.unlockWithKey(mk) && !new Vault(dir, tel).unlockWithKey(new byte[32]), "ouverture par empreinte");
+        // Scan : feuille claire inclinée sur une table sombre
+        int W = 240, H = 320; double[] q = {50, 40, 200, 60, 190, 280, 35, 260}; int[] px = new int[W * H];
+        for (int y = 0; y < H; y++) for (int i = 0; i < W; i++) { boolean in = true;
+            for (int k = 0; k < 4; k++) { int a = 2 * k, b2 = 2 * ((k + 1) % 4); in &= (q[b2] - q[a]) * (y - q[a + 1]) - (q[b2 + 1] - q[a + 1]) * (i - q[a]) >= 0; }
+            int l = in ? (y % 12 < 2 && i % 50 > 12 ? 60 : 225 - i / 6) : 70 + rnd.nextInt(25); px[y * W + i] = 0xff000000 | l << 16 | l << 8 | l; }
+        float[] found = Imaging.findPage(px, W, H); double err = 99;
+        if (found != null) { err = 0; for (int k = 0; k < 8; k++) err = Math.max(err, Math.abs(found[k] * (k % 2 == 0 ? W : H) - q[k])); }
+        ok(err < 7, "bords de la feuille trouvés à " + Math.round(err) + " points près");
+        int[] flat = new int[W * H]; Arrays.fill(flat, 0xff808080); ok(Imaging.findPage(flat, W, H) == null, "pas de feuille : photo entière gardée");
+        int[] sh = new int[400 * 400]; for (int i = 0; i < sh.length; i++) { int g = 130 + (i % 400) / 4; if (i / 400 % 20 < 3 && i % 400 % 40 > 10) g = 30; sh[i] = 0xff000000 | g << 16 | g << 8 | g; }
+        Imaging.clean(sh, 400, 400); ok((sh[10 * 400 + 5] & 255) > 235 && (sh[10 * 400 + 395] & 255) > 235 && (sh[1 * 400 + 30] & 255) < 90, "ombre effacée, texte toujours noir");
+        java.time.LocalDate d = java.time.LocalDate.parse("2027-02-28");
+        ok(!Due.reached("2027-06-01", d) && Due.reached("2027-05-28", d) && Due.reached("2027-05-31", d) && Due.reached("2026-01-01", d), "rappel exactement 3 mois avant");
+        ok(Due.onTime("2027-05-28", d) && !Due.onTime("2027-04-01", d), "texte du rappel adapté si le téléphone était éteint");
+        File pdf = new File("tests/out/scan.pdf"); pdf.getParentFile().mkdirs(); java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(600, 848, 1); java.awt.Graphics g2 = im.getGraphics(); g2.setColor(java.awt.Color.WHITE); g2.fillRect(0, 0, 600, 848); g2.setColor(java.awt.Color.BLACK); g2.fillRect(60, 60, 200, 30);
+        ByteArrayOutputStream jo = new ByteArrayOutputStream(); javax.imageio.ImageIO.write(im, "jpg", jo); Files.write(pdf.toPath(), Imaging.pdf(Arrays.asList(jo.toByteArray(), jo.toByteArray()), Arrays.asList(new int[]{600, 848}, new int[]{600, 848})));
         System.out.println(bad == 0 ? "Tout est bon" : bad + " échec(s)"); System.exit(bad == 0 ? 0 : 1);
     }
 }

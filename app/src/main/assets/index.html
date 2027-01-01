@@ -59,6 +59,10 @@ h1{font-size:26px;margin:0;letter-spacing:-.02em}h2{font-size:17px;margin:26px 0
 #sheet{background:#fff;border-radius:22px 22px 0 0;padding:22px 20px 20px;width:100%;max-width:560px;max-height:92%;overflow:auto}#sheet h2{margin:0 0 6px;font-size:20px}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;z-index:9;width:max-content;max-width:88%;text-align:center;pointer-events:none}
 #busy{position:fixed;inset:0;background:#ffffffd9;display:grid;place-items:center;z-index:8;font-weight:600;text-align:center;padding:20px}
+#shot{flex:1;min-height:0;background:#E9EDF3;position:relative;overflow:hidden;touch-action:none}#shot img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 40px);max-height:calc(100% - 40px);display:block}#shot svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.tools{display:flex;border-top:1px solid var(--trait);padding:4px;flex:none}.tools button{flex:1;min-height:60px;font-size:12px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--gris);text-align:center}.tools [aria-pressed=true]{background:var(--pale);color:var(--bleu);font-weight:600}
+.pn{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;color:var(--gris);font-size:15px}.pn button:disabled{opacity:.3}
+.dt{display:flex;gap:8px;align-items:center}.dt .field{flex:1;margin:0;min-width:0}.tip{font-size:14px}.tip.w{color:#7A4B00}.red{color:var(--rouge)!important}
 @media(max-height:620px){.keys button{height:50px}.dots{margin:12px 0}.pad>svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -87,6 +91,10 @@ impT:n=>n>1?'Ranger '+n+' documents':'Ranger le document',name:'Nom',type:'Type'
 done:n=>n>1?n+' documents rangés':'Document rangé',delT:'Supprimer l’original ?',delB:n=>'La copie dans le coffre est vérifiée. '+(n>1?'Les originaux restent lisibles':'L’original reste lisible')+' par d’autres applications tant qu’'+(n>1?'ils sont':'il est')+' sur le téléphone.',delY:'Supprimer l’original',delYn:'Supprimer les originaux',keep:'Garder',delDone:'Original supprimé. Pensez aux copies en ligne ou dans vos messages.',delNo:'Impossible de supprimer. Faites-le depuis l’application d’origine.',manual:'L’original est resté dans l’application d’origine. Pensez à le supprimer.',
 failN:n=>n>1?n+' documents n’ont pas pu être rangés':'1 document n’a pas pu être rangé',big:'Document trop lourd (200 Mo maximum).',
 share:'Partager',more:'Plus',openW:'Ouvrir avec une autre application',copy:'Enregistrer une copie',edit:'Modifier les informations',del:'Supprimer',shB:'Le document sera lisible par l’application choisie et par le destinataire.',noPrev:'Pas d’aperçu pour ce document.',copied:'Copie enregistrée. Elle n’est pas protégée par le coffre.',delQ:'Supprimer ce document ?',delQb:'Il sera effacé du coffre. Cette action est définitive.',cancel:'Annuler',save:'Enregistrer',noteF:'Note',pagesN:n=>n>1?n+' pages':'1 page',
+scan:'Scanner avec l’appareil photo',file:'Choisir un fichier',reading:'Lecture du document…',turn:'Pivoter',crop:'Recadrer',net:'Blanchir',page:'Ajouter une page',cropH:'Placez les 4 points sur les coins du document.',badCorners:'Les points se croisent. Replacez-les sur les 4 coins.',pageN:(i,n)=>'Page '+i+' sur '+n,prev:'Page précédente',nextP:'Page suivante',dropT:'Abandonner le scan ?',dropB:'Les pages photographiées seront effacées.',dropY:'Abandonner',
+exp1:'Date d’expiration',expHint:'Lue dans le document. Vérifiez-la.',expMaybe:'Date trouvée, mais sans certitude. Vérifiez-la.',expWhy:'Vous serez prévenu 3 mois avant.',period:'Mois de paye',clear:'Effacer',expires:d=>'Expire le '+d,expired:d=>'Expiré le '+d,
+soonN:n=>n>1?n+' documents à renouveler':'1 document à renouveler',soonT:'À renouveler',checkN:n=>n>1?n+' dates d’expiration à vérifier':'1 date d’expiration à vérifier',checkT:'Dates à vérifier',found:d=>'Trouvé : '+d,nowT:'Ce document expire bientôt',nowB:d=>'Date d’expiration : '+d+'. C’est dans moins de 3 mois : pensez à le renouveler dès maintenant.',nowX:d=>'Ce document a expiré le '+d+'.',
+ntT:'Recevoir les rappels ?',ntB:'Une notification 3 mois avant l’expiration. Elle ne dit jamais de quel document il s’agit.',listH:'Touchez un document pour corriger ses informations.',s_id:'Pièce d’identité',s_pass:'Passeport',s_stay:'Titre de séjour',s_licence:'Permis de conduire',s_pay:'Fiche de paye',s_work:'Document de travail',s_diploma:'Diplôme',s_home:'Logement',s_bill:'Facture',s_health:'Santé',s_tax:'Impôts',s_bank:'Document bancaire',s_insurance:'Assurance',s_car:'Véhicule',s_warranty:'Garantie',s_school:'Scolarité',s_other:'Document',
 sec:'Sécurité',chCode:'Changer le code',cur:'Entrez votre code actuel',chDone:'Code changé',delay:'Verrouillage en quittant l’application',d0:'Immédiat',d60:'Après 1 minute',d300:'Après 5 minutes',newRec:'Nouvelle clé de secours',newRecB:'L’ancienne n’ouvrira plus ce coffre, mais ouvrira toujours les anciennes sauvegardes.',recDone:'Nouvelle clé enregistrée',
 bk:'Sauvegarde',exp:'Exporter mon coffre',expNever:'Jamais fait',expAt:d=>'Dernière : '+d,expT:'Exporter mon coffre',expB:'Un fichier chiffré contenant tous vos documents. Enregistrez-le ailleurs que sur ce téléphone : Google Drive, ordinateur ou clé USB. Il s’ouvre uniquement avec votre clé de secours.',expGo:'Choisir l’emplacement',expOk:'Sauvegarde terminée et vérifiée',
 org:'Organisation',people:'Personnes',types:'Types de documents',addT:'Ajouter un type',addP:'Ajouter une personne',ren:'Renommer',remT:'Supprimer ce type ?',remTb:'Ses documents iront dans « Autres ».',remP:'Supprimer cette personne ?',remPb:'Ses documents restent dans le coffre, sans nom.',about:'Coffre Taseur n’a pas accès à Internet et ne collecte aucune donnée.',
@@ -109,6 +117,10 @@ impT:n=>n>1?'Store '+n+' documents':'Store the document',name:'Name',type:'Type'
 done:n=>n>1?n+' documents stored':'Document stored',delT:'Delete the original?',delB:n=>'The copy in the vault has been checked. Other apps can still read the original'+(n>1?'s while they are':' while it is')+' on this phone.',delY:'Delete the original',delYn:'Delete the originals',keep:'Keep',delDone:'Original deleted. Remember copies online or in your messages.',delNo:'Couldn’t delete it. Do it from the original app.',manual:'The original is still in the app it came from. Remember to delete it.',
 failN:n=>n>1?n+' documents couldn’t be stored':'1 document couldn’t be stored',big:'Document too large (200 MB maximum).',
 share:'Share',more:'More',openW:'Open with another app',copy:'Save a copy',edit:'Edit details',del:'Delete',shB:'The app you choose and the recipient will be able to read the document.',noPrev:'No preview for this document.',copied:'Copy saved. It isn’t protected by the vault.',delQ:'Delete this document?',delQb:'It will be erased from the vault. This can’t be undone.',cancel:'Cancel',save:'Save',noteF:'Note',pagesN:n=>n>1?n+' pages':'1 page',
+scan:'Scan with the camera',file:'Choose a file',reading:'Reading the document…',turn:'Rotate',crop:'Crop',net:'Whiten',page:'Add a page',cropH:'Place the 4 points on the document’s corners.',badCorners:'The points cross over. Put them back on the 4 corners.',pageN:(i,n)=>'Page '+i+' of '+n,prev:'Previous page',nextP:'Next page',dropT:'Discard the scan?',dropB:'The photographed pages will be erased.',dropY:'Discard',
+exp1:'Expiry date',expHint:'Read from the document. Please check it.',expMaybe:'Date found, but not certain. Please check it.',expWhy:'You’ll be reminded 3 months before.',period:'Pay month',clear:'Clear',expires:d=>'Expires '+d,expired:d=>'Expired '+d,
+soonN:n=>n>1?n+' documents to renew':'1 document to renew',soonT:'To renew',checkN:n=>n>1?n+' expiry dates to check':'1 expiry date to check',checkT:'Dates to check',found:d=>'Found: '+d,nowT:'This document expires soon',nowB:d=>'Expiry date: '+d+'. That’s less than 3 months away: think about renewing it now.',nowX:d=>'This document expired on '+d+'.',
+ntT:'Get reminders?',ntB:'One notification 3 months before expiry. It never says which document it is.',listH:'Tap a document to correct its details.',s_id:'ID document',s_pass:'Passport',s_stay:'Residence permit',s_licence:'Driving licence',s_pay:'Payslip',s_work:'Work document',s_diploma:'Diploma',s_home:'Housing',s_bill:'Bill',s_health:'Health',s_tax:'Taxes',s_bank:'Bank document',s_insurance:'Insurance',s_car:'Vehicle',s_warranty:'Warranty',s_school:'School',s_other:'Document',
 sec:'Security',chCode:'Change the code',cur:'Enter your current code',chDone:'Code changed',delay:'Lock when leaving the app',d0:'Immediately',d60:'After 1 minute',d300:'After 5 minutes',newRec:'New recovery key',newRecB:'The old one will no longer open this vault, but will still open older backups.',recDone:'New key saved',
 bk:'Backup',exp:'Export my vault',expNever:'Never done',expAt:d=>'Last: '+d,expT:'Export my vault',expB:'One encrypted file with all your documents. Save it somewhere other than this phone: Google Drive, a computer or a USB stick. It only opens with your recovery key.',expGo:'Choose where to save',expOk:'Backup finished and checked',
 org:'Organisation',people:'People',types:'Document types',addT:'Add a type',addP:'Add a person',ren:'Rename',remT:'Delete this type?',remTb:'Its documents will move to “Other”.',remP:'Delete this person?',remPb:'Their documents stay in the vault, without a name.',about:'Coffre Taseur has no internet access and collects no data.',
@@ -117,7 +129,7 @@ fail:'Something went wrong. Try again.',work:'One moment…',back:'Back',erase:'
 t_id:'Identity',t_licence:'Driving licence',t_pay:'Payslips',t_work:'Work',t_diploma:'Diplomas',t_home:'Housing',t_bill:'Bills',t_health:'Health',t_tax:'Taxes',t_bank:'Bank',t_insurance:'Insurance',t_car:'Vehicle',t_warranty:'Warranties',t_school:'School',t_other:'Other'
 }};
 const lang=(navigator.language||'en').startsWith('fr')?'fr':'en',L=T[lang];document.documentElement.lang=lang;
-const I={lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',back:'<path d="M19 12H5m6-6-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',erase:'<path d="M9 5h12v14H9l-6-7zM12 9l6 6m0-6-6 6"/>',bio:'<path d="M12 11v3c0 3-1 5-2 7M8 20c1-2 1-4 1-6v-3a3 3 0 0 1 6 0c0 4 0 6-1 10M5 17c1-2 1-3 1-6a6 6 0 0 1 12 0c0 3 0 5-.5 8M4 8a9 9 0 0 1 16 0"/>',wifi:'<path d="m3 3 18 18M8.500 16.500a5 5 0 0 1 7 0M5 12.500a10 10 0 0 1 5-2.700M19 12.500a10 10 0 0 0-2-1.500M2 9a15 15 0 0 1 4-2.600M22 9a15 15 0 0 0-11-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',save:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',out:'<path d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/>',people:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4 2 20h20zM12 10v4m0 3v.01"/>',
+const I={cam:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/>',turn:'<path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>',crop:'<path d="M7 2v15h15M2 7h15v15"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/>',fwd:'<path d="M5 12h14m-6-6 6 6-6 6"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',back:'<path d="M19 12H5m6-6-6 6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>',erase:'<path d="M9 5h12v14H9l-6-7zM12 9l6 6m0-6-6 6"/>',bio:'<path d="M12 11v3c0 3-1 5-2 7M8 20c1-2 1-4 1-6v-3a3 3 0 0 1 6 0c0 4 0 6-1 10M5 17c1-2 1-3 1-6a6 6 0 0 1 12 0c0 3 0 5-.5 8M4 8a9 9 0 0 1 16 0"/>',wifi:'<path d="m3 3 18 18M8.500 16.500a5 5 0 0 1 7 0M5 12.500a10 10 0 0 1 5-2.700M19 12.500a10 10 0 0 0-2-1.500M2 9a15 15 0 0 1 4-2.600M22 9a15 15 0 0 0-11-4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',save:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',out:'<path d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3"/>',people:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4 2 20h20zM12 10v4m0 3v.01"/>',
 id:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c0-2 6-2 6 0M15 10h3M15 14h3"/>',licence:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7M10 11 3.500 9M14 11l6.500-2"/>',pay:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM15 8.500a3.500 3.500 0 1 0 0 5M8 10h5M8 12.500h5"/>',work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',diploma:'<path d="m2 9 10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/>',home:'<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/>',bill:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>',health:'<path d="M12 20S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 11-9 11z"/>',tax:'<path d="M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18"/>',bank:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',insurance:'<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6zM9 12l2 2 4-4"/>',car:'<path d="M4 17v-5l2-6h12l2 6v5zM4 12h16M6 17v2M18 17v2M7.500 14.500v.01M16.500 14.500v.01"/>',warranty:'<circle cx="12" cy="9" r="6"/><path d="m8 14-1 7 5-3 5 3-1-7"/>',school:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',other:'<path d="M3 6h7l2 3h9v11H3z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]||I.other}</svg>`;
 /* Tout texte venant d'un fichier ou d'une saisie passe par esc avant d'être affiché. */
@@ -134,7 +146,7 @@ let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearT
 
 /* ---------- Écrans ---------- */
 let S={},D=null,back=null,acts={},sheetActs={},alive=0;
-function show(html,a={},onBack=null){closeSheet();app.innerHTML=html;acts=a;back=onBack;alive++}
+function show(html,a={},onBack=null){closeSheet();at='';app.innerHTML=html;acts=a;back=onBack;alive++}
 const run=(set,e)=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[k,...v]=b.dataset.a.split(':');set[k]&&set[k](v.join(':'),b)};
 app.addEventListener('click',e=>run(acts,e));$('sheet').addEventListener('click',e=>run(sheetActs,e));
 $('veil').addEventListener('click',e=>{if(e.target===$('veil'))closeSheet()});
@@ -197,8 +209,8 @@ function restore(){ask(L.restore,L.rsB,L.next,async()=>{
   const r=await call('restorePick');if(r.why==='cancel')return;if(!r.ok)return toast(L.rsBad);
   form(L.rsKey,L.recInB,24,async key=>{const o=await busy('',call('restoreOpen',{key}));if(!o.ok)return o.why==='key'?L.rsBadK:L.rsBad;
     chooseCode(L.newCode,async code=>{const q=await busy('',call('restoreInstall',{code}));if(!q.ok)return toast(L.fail);await enter();toast(L.rsOk(o.count));offerBio()},welcome)},welcome)})}
-async function enter(){const r=await busy('',call('index'));if(!r.ok)return toast(L.fail);D=JSON.parse(r.index);who=null;query='';home();checkPending()}
-async function save(change=true){if(change)D.changes++;const r=await call('saveIndex',{index:JSON.stringify(D)});if(!r.ok)toast(L.fail);return r.ok}
+async function enter(){const r=await busy('',call('index'));if(!r.ok)return toast(L.fail);D=JSON.parse(r.index);who=null;query='';texts=null;home();checkPending();remind();readOld()}
+async function save(change=true){if(change)D.changes++;const r=await call('saveIndex',{index:JSON.stringify(D)});if(!r.ok)toast(L.fail);else if(change)remind();return r.ok}
 
 /* ---------- Accueil ---------- */
 let who=null,query='';
@@ -207,56 +219,147 @@ const day=s=>new Date(s).toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{day:'nu
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const weigh=n=>n<1024?n+' '+L.size[0]:n<1048576?Math.round(n/1024)+' '+L.size[1]:(n/1048576).toFixed(1).replace('.',lang==='fr'?',':'.')+' '+L.size[2];
 const mine=()=>D.docs.filter(d=>who===null||d.person===who);
+let at='';const soon=()=>D.docs.filter(d=>d.expiry&&near(d.expiry)),hints=()=>D.docs.filter(d=>d.hint&&!d.expiry);
 function home(){
   const bk=D.docs.length&&(!D.lastExport||D.changes>=10);
   show(`<div class="scroll"><div class="wrap"><div class="head"><h1>Coffre Taseur</h1>${ic('lock','lock',L.lock)}${ic('set','gear',L.settings)}</div>
   <label class="find">${svg('find')}<input id="q" type="text" autocomplete="off" placeholder="${L.search}" aria-label="${L.search}"></label>
   ${D.people.length?`<div class="chips"><button class="chip" data-a="who" aria-pressed="${who===null}">${L.all}</button>${D.people.map((p,i)=>`<button class="chip" data-a="who:${i}" aria-pressed="${who===p}">${esc(p)}</button>`).join('')}</div>`:''}
-  ${bk?`<button class="note" data-a="exp">${svg('save')}<span>${D.lastExport?L.bkOld:L.bkNote}</span></button>`:''}<div id="list"></div></div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,
-  {lock:()=>call('lock'),set:settings,who:i=>{who=i===''?null:D.people[i];home()},type:openType,doc:id=>openDoc(id,home),add:pick,exp:()=>exportAll()});
-  $('q').value=query;$('q').oninput=e=>{query=e.target.value;list()};list();
+  ${bk?`<button class="note" data-a="exp">${svg('save')}<span>${D.lastExport?L.bkOld:L.bkNote}</span></button>`:''}${soon().length?`<button class="note" data-a="soon">${svg('clock')}<span>${L.soonN(soon().length)}</span></button>`:''}${hints().length?`<button class="note" style="background:var(--pale);color:var(--encre)" data-a="check">${svg('find')}<span>${L.checkN(hints().length)}</span></button>`:''}<div id="list"></div></div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,
+  {lock:()=>call('lock'),set:settings,who:i=>{who=i===''?null:D.people[i];home()},type:openType,doc:id=>openDoc(id,home),add:()=>addSheet(),exp:()=>exportAll(),soon:()=>someDocs(L.soonT,soon,d=>until(d.expiry),openDoc),check:()=>someDocs(L.checkT,hints,d=>L.found(day(d.hint)),(id,f)=>editDoc(D.docs.find(d=>d.id===id),f,null,true))});at='home';
+  $('q').value=query;$('q').oninput=e=>{query=e.target.value;list();loadTexts()};list();
 }
 function list(){
   const q=plain(query.trim()),all=mine();
-  if(q){const f=all.filter(d=>q.split(/\s+/).every(w=>plain([d.name,tName(typeOf(d)),d.person||'',d.note||''].join(' ')).includes(w)));$('list').innerHTML=f.length?rows(f):`<div class="empty">${L.none}</div>`;return thumbs()}
+  if(q){const f=all.filter(d=>q.split(/\s+/).every(w=>plain([d.name,tName(typeOf(d)),d.person||'',d.note||'',texts&&texts[d.id]||''].join(' ')).includes(w)));$('list').innerHTML=f.length?rows(f):`<div class="empty">${L.none}</div>`;return thumbs()}
   const n=t=>all.filter(d=>typeOf(d)===t).length,full=D.types.filter(n),none=D.types.filter(t=>!n(t));
   $('list').innerHTML=(full.length?`<div class="tiles">${full.map(t=>`<button class="tile" data-a="type:${esc(t.id)}">${svg(t.id)}<b>${esc(tName(t))}</b><small>${L.docs(n(t))}</small></button>`).join('')}</div>`:D.docs.length?'':`<p style="margin-top:20px">${L.first}</p>`)+
   (none.length?`<h2>${L.others}</h2><div class="chips wr">${none.map(t=>`<button class="chip" data-a="type:${esc(t.id)}">${svg(t.id)}${esc(tName(t))}</button>`).join('')}</div>`:'');
 }
-const rows=a=>[...a].sort((x,y)=>y.added.localeCompare(x.added)).map(d=>`<button class="row" data-a="doc:${d.id}"><span class="th" data-th="${d.id}" style="flex:none">${svg(d.type)}</span><span><b>${esc(d.name)}</b><small>${[d.person&&esc(d.person),day(d.added)].filter(Boolean).join(' · ')}</small></span></button>`).join('');
+let texts=null,texting=false;
+async function loadTexts(){if(texts||texting||!query.trim())return;texting=true;const r=await call('texts',{ids:D.docs.map(d=>d.id)});texting=false;if(r.ok){texts=r.texts;if($('list'))list()}}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const near=e=>{const d=new Date(),k=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+3);d.setDate(Math.min(k,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return e<=iso(d)};
+const until=e=>`<span class="${near(e)?'red':''}">${(e<iso(new Date())?L.expired:L.expires)(day(e))}</span>`;
+const month=p=>new Date(p+'-15').toLocaleDateString(lang==='fr'?'fr-FR':'en-GB',{month:'long',year:'numeric'});
+const remind=()=>call('reminders',{list:D.docs.filter(d=>d.expiry).map(d=>({id:d.id,d:d.expiry}))});
+function someDocs(t,get,sub,open){const a=get();if(!a.length)return home();const me=()=>someDocs(t,get,sub,open);show(`${top_(t)}<div class="scroll"><div class="wrap" style="padding-top:6px">${[...a].sort((x,y)=>(x.expiry||x.hint).localeCompare(y.expiry||y.hint)).map(d=>row1(d,sub(d))).join('')}</div></div>`,{back:home,doc:id=>open(id,me)},home);thumbs()}
+const row1=(d,sub)=>`<button class="row" data-a="doc:${d.id}"><span class="th" data-th="${d.id}" style="flex:none">${svg(d.type)}</span><span><b>${esc(d.name)}</b><small>${sub}</small></span></button>`;
+const rows=a=>[...a].sort((x,y)=>y.added.localeCompare(x.added)).map(d=>row1(d,[d.person&&esc(d.person),d.period&&d.type==='pay'?month(d.period):d.expiry?until(d.expiry):day(d.added)].filter(Boolean).join(' · '))).join('');
+const was=d=>d.period||d.added.slice(0,7);
+const years=a=>[...new Set(a.map(d=>was(d).slice(0,4)))].sort().reverse().map(y=>{const b=a.filter(d=>was(d).slice(0,4)===y);return `<h2>${y} <span style="color:var(--gris);font-weight:400">· ${L.docs(b.length)}</span></h2>`+[...b].sort((p,q)=>was(q).localeCompare(was(p))).map(d=>rows([d])).join('')}).join('');
 const cache={};
 function thumbs(){const o=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;o.unobserve(e.target);const id=e.target.dataset.th;if(!cache[id]){const r=await call('thumb',{id});if(!r.ok)return;cache[id]=r.jpeg}e.target.innerHTML=`<img alt="" src="data:image/jpeg;base64,${cache[id]}">`}));app.querySelectorAll('[data-th]').forEach(e=>o.observe(e))}
 function openType(id){const t=D.types.find(x=>x.id===id),a=mine().filter(d=>typeOf(d)===t);
-  show(`${top_(tName(t))}<div class="scroll"><div class="wrap" style="padding-top:6px">${a.length?rows(a):`<div class="empty">${L.emptyT}</div>`}</div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,{back:home,doc:x=>openDoc(x,()=>openType(id)),add:()=>pick(id)},home);thumbs()}
+  show(`${top_(tName(t))}<div class="scroll"><div class="wrap" style="padding-top:6px">${a.length?(id==='pay'?years(a):rows(a)):`<div class="empty">${L.emptyT}</div>`}</div></div><div class="foot">${btn('add',svg('plus')+L.add)}</div>`,{back:home,doc:x=>openDoc(x,()=>openType(id)),add:()=>addSheet(id)},home);thumbs()}
 
 /* ---------- Ajout ---------- */
-async function pick(type){const r=await call('pick');if(r.why==='cancel')return;if(r.why)return toast(L.fail);const p=await call('pending');if(p.ok&&p.files.length)importForm(p.files,type)}
+function addSheet(type){sheet(`<h2>${L.add}</h2>${btn('s',svg('cam')+L.scan)}${btn('f',svg('other')+L.file,'alt')}`,{s:()=>{closeSheet();scan(type)},f:()=>{closeSheet();pick(type)}})}
+async function pick(type){const r=await call('pick');if(r.why==='cancel')return;if(r.why)return toast(L.fail);const p=await call('pending');if(p.ok&&p.files.length)addFiles(p.files,type)}
 window.onPending=()=>{if(D)checkPending();else{S.pending=1;call('boot').then(r=>{if(r.exists&&!r.open&&!D){S.pending=r.pending;if($('msg')&&!$('msg').className)$('msg').textContent=L.pendN(r.pending)}})}};
-async function checkPending(){const p=await call('pending');if(p.ok&&p.files.length)importForm(p.files)}
+async function checkPending(){const p=await call('pending');if(p.ok&&p.files.length)addFiles(p.files)}
 const GUESS=[['pay',/paye|paie|salaire|payslip|bulletin/],['licence',/permis|licen[cs]e/],['id',/passe?port|cni|identite|sejour|livret|naissance|identity/],['tax',/impot|fiscal|taxe|\btax/],['insurance',/assurance|attestation.*(auto|habitation)|insurance/],['health',/ordonnance|vitale|mutuelle|vaccin|medical|sante|analyse/],['home',/bail|loyer|quittance|logement|rent\b/],['bank',/\brib\b|releve|banque|iban|bank/],['car',/carte.?grise|controle.?technique|vehicule/],['diploma',/diplome|diploma|releve.*notes/],['school',/scolar|ecole|college|lycee|school/],['warranty',/garantie|warranty/],['work',/contrat.*travail|\bcdi\b|\bcdd\b|employeur/],['bill',/facture|invoice|\bbill/]];
 const guess=n=>{const p=plain(n).replace(/_/g,' '),g=GUESS.find(([k,r])=>r.test(p)&&D.types.some(t=>t.id===k));return g?g[0]:'other'};
 const bare=n=>n.replace(/\.[a-z0-9]{2,5}$/i,'').replace(/_/g,' ').trim()||n;
+const dateBox=(id,t,type,v,tip,w)=>`<h2>${t}</h2><div class="dt"><input class="field" id="${id}" type="${type}" value="${v||''}" aria-label="${t}"><button class="ic" data-a="clr:${id}" aria-label="${L.clear}">${svg('erase')}</button></div>${tip?`<p class="tip ${w?'w':''}">${tip}</p>`:''}`;
 function picker(st,withName){return `${withName?`<h2>${L.name}</h2><input class="field" id="nm" autocomplete="off" maxlength="120" value="${esc(st.name)}" aria-label="${L.name}">`:''}
-  <h2>${L.type}</h2><div class="chips wr" id="ty">${D.types.map(t=>`<button class="chip" data-a="ty:${esc(t.id)}" aria-pressed="${st.type===t.id}">${svg(t.id)}${esc(tName(t))}</button>`).join('')}</div>
-  <h2>${L.who}</h2><div class="chips wr" id="pe">${D.people.length?`<button class="chip" data-a="pe" aria-pressed="${!st.person}">${L.whoNone}</button>`:''}${D.people.map((p,i)=>`<button class="chip" data-a="pe:${i}" aria-pressed="${st.person===p}">${esc(p)}</button>`).join('')}<button class="chip" data-a="np">${svg('plus')}${L.newP}</button></div>`}
-const picks=(st,again)=>{const keepIn=()=>{if($('nm'))st.name=$('nm').value;if($('nt'))st.note=$('nt').value};return{ty:(v,b)=>{st.type=v;press(b)},pe:(v,b)=>{st.person=v===''?null:D.people[v];press(b)},np:()=>{keepIn();prompt_(L.addP,'',async v=>{if(!D.people.includes(v))D.people.push(v);st.person=v;await save();again()})}}};
+  <div id="when">${when(st)}</div>
+  <h2>${L.type}</h2><div class="chips wr" id="ty">${D.types.map(t=>`<button class="chip" data-a="ty:${esc(t.id)}" aria-pressed="${st.type===t.id}">${svg(t.id)}${esc(tName(t))}</button>`).join('')}</div>${people(st)}`}
+const when=st=>st.type==='pay'?dateBox('per',L.period,'month',st.period,st.read&&st.period?L.expHint.replace('Vérifiez-la','Vérifiez-le').replace('Lue','Lu'):''):dateBox('exp',L.exp1,'date',st.expiry,(st.read&&st.expiry?(st.sure?L.expHint:L.expMaybe)+' ':'')+L.expWhy,st.read&&st.expiry&&!st.sure);
+const people=st=>`<h2>${L.who}</h2><div class="chips wr" id="pe">${D.people.length?`<button class="chip" data-a="pe" aria-pressed="${!st.person}">${L.whoNone}</button>`:''}${D.people.map((p,i)=>`<button class="chip" data-a="pe:${i}" aria-pressed="${st.person===p}">${esc(p)}</button>`).join('')}<button class="chip" data-a="np">${svg('plus')}${L.newP}</button></div>`;
+const grab=st=>{if($('nm'))st.name=$('nm').value.trim()||st.name;if($('nt'))st.note=$('nt').value.trim();if($('exp')&&/^(\d{4}-\d\d-\d\d)?$/.test($('exp').value))st.expiry=$('exp').value||null;if($('per'))st.period=/^\d{4}-\d\d$/.test($('per').value)?$('per').value:null};
+const picks=(st,again)=>{return{clr:k=>{$(k).value=''},ty:(v,b)=>{grab(st);st.type=v;press(b);$('when').innerHTML=when(st)},pe:(v,b)=>{st.person=v===''?null:D.people[v];press(b)},np:()=>{grab(st);prompt_(L.addP,'',async v=>{if(!D.people.includes(v))D.people.push(v);st.person=v;await save();again()})}}};
 const press=b=>{b.parentNode.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 function prompt_(title,val,f){sheet(`<h2>${title}</h2><input class="field" id="pv" maxlength="40" autocomplete="off" value="${esc(val)}" aria-label="${title}">${btn('y',L.save)}${btn('close',L.cancel,'alt')}`,{y:()=>{const v=$('pv').value.trim();if(!v)return;closeSheet();f(v)}});$('pv').focus()}
-function importForm(files,type,st){
-  const one=files.length===1;st=st||{name:bare(files[0].name),type:type||guess(files[0].name),person:who,note:''};
-  const quit=()=>{call('dropPending');home()};
-  show(`${top_(L.impT(files.length))}<div class="scroll"><div class="wrap" style="padding-top:0">${one?'':`<p style="margin-top:14px">${files.map(f=>esc(f.name)).join('<br>')}</p>`}${picker(st,one)}</div></div><div class="foot">${btn('go',L.store)}</div>`,
-  {back:quit,...picks(st,()=>importForm(files,type,st)),go:async()=>{
-    const good=[];let big=false;if(one)st.name=$('nm').value.trim()||bare(files[0].name);
-    for(let i=0;i<files.length;i++){const r=await busy(files.length>1?L.prog(i+1,files.length):L.work,call('import',{i}));if(!r.ok){big=big||r.why==='big';continue}
-      const ext=(files[i].name.match(/\.[a-z0-9]{2,5}$/i)||[''])[0].toLowerCase();good.push(i);
-      D.docs.push({id:r.id,name:one?st.name:bare(files[i].name),ext,type:st.type,person:st.person,note:'',mime:r.mime,size:r.size,pages:r.pages,added:new Date().toISOString()})}
-    if(good.length&&!await save()){await enter();return}
-    const bad=files.length-good.length,del=good.filter(i=>files[i].deletable);home();
-    if(bad)toast(big?L.big:L.failN(bad));else toast(L.done(good.length));
-    if(!del.length){call('dropPending');if(good.length)sheet(`<h2>${L.done(good.length)}</h2><p>${L.manual}</p>${btn('close','OK')}`);return}
-    sheet(`<h2>${L.delT}</h2><p>${L.delB(del.length)}</p>${btn('y',del.length>1?L.delYn:L.delY)}${btn('n',L.keep,'alt')}`,{n:()=>{closeSheet();call('dropPending')},y:async()=>{closeSheet();let ok=true;for(const i of del)ok=(await call('deleteOriginal',{i})).ok&&ok;call('dropPending');toast(ok?L.delDone:L.delNo)}})}},quit);
-}
+
+/* ---------- Comprendre le texte lu ---------- */
+const MON=['jan','fev|feb','mar','avr|apr','mai|may','juin|jun','juil|jul','aou|aug','sep','oct','nov','dec'],MRX='(?:jan(?:v(?:ier)?|uary)?|fev(?:r(?:ier)?)?|feb(?:ruary)?|mar(?:s|ch)?|avr(?:il)?|apr(?:il)?|mai|may|juin|june?|juil(?:let)?|july?|aout|aug(?:ust)?|sept?(?:embre|ember)?|oct(?:obre|ober)?|nov(?:embre|ember)?|dec(?:embre|ember)?)';
+const mon=t=>MON.findIndex(m=>new RegExp('^(?:'+m+')').test(t))+1;
+function mk(y,m,d){y=+y;m=+m;d=+d;if(y<100)y+=2000;const t=new Date(y,m-1,d);return y>1900&&y<2100&&t.getMonth()===m-1&&t.getDate()===d?iso(t):null}
+function datesIn(l){const o=[];let m;const a=/(?<!\d)(\d{1,2})\s?[\/.\- ]\s?(\d{1,2})\s?[\/.\- ]\s?(\d{4}|\d{2})(?!\d)/g,b=new RegExp('(?<!\\d)(\\d{1,2})(?:er)?[ .-]{0,2}('+MRX+')\\b(?:/[a-z]+)?[ .-]{0,2}(\\d{4})(?!\\d)','g'),c=/(?<!\d)(\d{4})-(\d\d)-(\d\d)(?!\d)/g;
+  while(m=c.exec(l))o.push({d:mk(m[1],m[2],m[3]),i:m.index,e:c.lastIndex});
+  while(m=a.exec(l))if(!o.some(x=>m.index<x.e&&a.lastIndex>x.i))o.push({d:mk(m[3],m[2],m[1]),i:m.index,e:a.lastIndex});
+  while(m=b.exec(l))o.push({d:mk(m[3],mon(m[2]),m[1]),i:m.index,e:b.lastIndex});return o.filter(x=>x.d).sort((x,y)=>x.i-y.i)}
+/* Lignes codées des passeports et cartes : acceptées seulement si le chiffre de contrôle est juste. */
+const chk=t=>[...t].reduce((n,c,i)=>n+(c==='<'?0:/\d/.test(c)?+c:c.charCodeAt(0)-55)*[7,3,1][i%3],0)%10,num=t=>t.replace(/[OQD]/g,'0').replace(/[IL]/g,'1').replace(/B/g,'8').replace(/S/g,'5').replace(/Z/g,'2');
+function mrz(text){const ls=text.toUpperCase().replace(/[«‹]/g,'<<').split('\n').map(l=>l.replace(/\s/g,'')),o={};
+  for(const l of ls){let m=l.match(/^.{9}[\dOIQDLBSZ][A-Z<0]{3}([\dOIQDLBSZ]{6})([\dOIQDLBSZ])[MFX<]([\dOIQDLBSZ]{6})([\dOIQDLBSZ])/)||l.match(/^([\dOIQDLBSZ]{6})([\dOIQDLBSZ])[MFX<]([\dOIQDLBSZ]{6})([\dOIQDLBSZ])[A-Z<0]{3}/);
+    if(m){const b=num(m[1]),e=num(m[3]);if(chk(b)===+num(m[2])&&chk(e)===+num(m[4]))o.expiry=mk(e.slice(0,2),e.slice(2,4),e.slice(4))}
+    m=l.match(/^(P[A-Z<][A-Z]{3})?([A-Z]+(?:<[A-Z]+)*)<<([A-Z]+)(?:<|$)/);if(m&&(m[1]||o.expiry))o.given=m[3];if(m&&m[1])o.pass=true}
+  return o}
+const WORDS=[['pay',/bulletin de (paie|paye|salaire)|payslip|pay slip/,6],['pay',/net (a|à)? ?payer avant impot|cotisations? (salariales?|sociales)|net imposable|net pay/,3],['licence',/permis de conduire|driving licen[cs]e|driver.?s licen[cs]e/,7],['id',/passe?port|carte nationale d.?identite|identity card|titre de sejour|residence permit/,6],['tax',/avis d.?(impot|imposition)|taxe (fonciere|d.?habitation)|impots\.gouv|finances publiques/,6],['insurance',/attestation d.?assurance|contrat d.?assurance|carte verte|certificate of insurance/,6],['insurance',/\bassureur\b|police n|sinistre/,2],['car',/certificat d.?immatriculation|controle technique|contre-visite/,7],['health',/ordonnance|vaccin|carte vitale|mutuelle|assurance maladie|laboratoire d.?analyse|docteur/,4],['bank',/releve d.?identite bancaire|releve de compte|account statement/,6],['bank',/\biban\b/,1],['home',/quittance de loyer|contrat de location|\bbailleur\b|locataire|tenancy/,6],['school',/certificat de scolarite|annee scolaire|bulletin scolaire|etablissement scolaire/,6],['diploma',/baccalaureat|diplome (de|national|d.)|master of|bachelor/,5],['work',/contrat de travail|certificat de travail|attestation (employeur|de travail)|solde de tout compte|employment contract/,6],['warranty',/certificat de garantie|bon de garantie|warranty/,5],['bill',/\bfacture\b|\binvoice\b/,4]];
+function analyse(text,known){
+  const ls=plain(text).split('\n').map(l=>l.trim()).filter(Boolean),all=ls.join('\n'),z=mrz(text),pts={};
+  WORDS.forEach(([k,r,n])=>{if(r.test(all)&&D.types.some(t=>t.id===k))pts[k]=(pts[k]||0)+n});if(z.expiry||z.pass)pts.id=(pts.id||0)+9;
+  const best=Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0],o={type:known||(pts[best]>=3?best:null),expiry:null,sure:false,period:null,given:z.given};
+  o.label=o.type==='id'?(z.pass||/passe?port/.test(all)?'pass':/titre de sejour|residence permit/.test(all)?'stay':'id'):o.type;
+  if(o.type==='pay'){
+    const p=ls.map(l=>{const d=datesIn(l);return /periode|du .*au |pay period/.test(l)&&d.length?d[d.length-1].d.slice(0,7):null}).find(Boolean),q=all.match(new RegExp('\\b('+MRX+')\\.? ?(20\\d\\d)\\b')),n=all.match(/(?:periode|paie|paye|mois)[^\n\d]{0,20}(0?[1-9]|1[0-2])[\/.-](20\d\d)\b/);
+    o.period=p||(q?q[2]+'-'+String(mon(q[1])).padStart(2,'0'):n?n[2]+'-'+n[1].padStart(2,'0'):null);return o}
+  if(z.expiry){o.expiry=z.expiry;o.sure=true;return o}
+  if(['bill','tax','bank'].includes(o.type))return o;
+  const good=/expir|valable jusqu|valide jusqu|valid (until|thru|to)|fin de validite|limite de validite|jusqu.?au|echeance|a renouveler|avant le|\b4 ?b\b/,no=/naissance|\bne\(?e?\)? le|birth|delivr|issue|emission|etabli|fait (a|le)|\b4 ?a\b|\b3\./;let top=null;
+  ls.forEach((l,n)=>{let from=0;datesIn(l).forEach((x,k)=>{const seg=l.slice(from,x.i);from=x.e;let pt=good.test(seg)?6:no.test(seg)?-9:0;
+    if(!pt&&/\bau\s*$/.test(seg)&&(k||/\bdu\b/.test(seg)))pt=4;
+    if(!pt&&k===0)for(let b=1;b<=2;b++){const u=ls[n-b];if(!u||datesIn(u).length)break;if(good.test(u)){pt=6-b;break}if(no.test(u)){pt=-9;break}}
+    if(pt>0&&(!top||pt>top.pt||pt===top.pt&&x.d>top.d))top={d:x.d,pt}})});
+  if(top){o.expiry=top.d;o.sure=top.pt>=4}
+  else if(['id','licence','insurance','car'].includes(o.type)){const f=ls.flatMap(l=>datesIn(l)).map(x=>x.d).filter(d=>d>iso(new Date())).sort();if(f.length)o.expiry=f[f.length-1]}
+  return o}
+const dull=n=>/^(img|image|photo|scan|document|doc|whatsapp|screenshot|capture|pxl|dsc|file|fichier|signal|\W|\d)[\s\d\W]*([a-z]{0,8}[\s\d\W]*)$/i.test(n);
+/* Propose un classement : le nom du fichier d'abord, puis le texte du document. */
+function suggest(base,fname,text,type){const g=fname?guess(fname):'other',a=analyse(text,type||(g!=='other'?g:null)),st={...base,type:a.type||'other',expiry:a.expiry,sure:a.sure,period:a.period,read:true,note:''};
+  const p=a.given&&D.people.find(x=>plain(x).split(/\s+/).includes(a.given.toLowerCase()));st.person=p||who;
+  const label=L['s_'+(a.label||st.type)]||tName(typeOf(st));st.name=fname&&!dull(bare(fname))?bare(fname):[label,a.given?a.given[0]+a.given.slice(1).toLowerCase():'',st.period?month(st.period):st.type==='other'?day(new Date()):''].filter(Boolean).join(' ');return st}
+async function readOld(){for(const d of D.docs.filter(d=>!d.read)){const r=await call('read',{id:d.id,mime:d.mime});if(!r.ok)continue;if(!D.docs.includes(d))continue;
+  d.read=true;if(texts)texts[d.id]=r.text;const a=analyse(r.text,d.type==='other'?null:d.type);if(a.expiry&&!d.expiry)d.hint=a.expiry;if(a.period&&!d.period)d.period=a.period;await save(false);if(at==='home'&&!query&&$('veil').hidden&&document.activeElement!==$('q'))home()}}
+
+async function addFiles(files,type){
+  const items=[];let big=false;
+  for(let i=0;i<files.length;i++){const t=files.length>1?L.prog(i+1,files.length):L.reading,r=await busy(t,call('import',{i}));if(!r.ok){big=big||r.why==='big';continue}
+    const q=await busy(t,call('read',{id:r.id,mime:r.mime})),ext=(files[i].name.match(/\.[a-z0-9]{2,5}$/i)||[''])[0].toLowerCase();
+    items.push(suggest({id:r.id,mime:r.mime,size:r.size,pages:r.pages,ext,file:i,deletable:files[i].deletable},files[i].name,q.text||'',type))}
+  const bad=files.length-items.length;if(bad)toast(big?L.big:L.failN(bad));
+  if(!items.length){call('dropPending');return home()}
+  importForm(items)}
+function importForm(items){
+  const one=items.length===1,st=one?items[0]:{person:items[0].person},quit=()=>{items.forEach(d=>call('delete',{id:d.id}));call('dropPending');home()};
+  const go=async()=>{if(one)grab(st);
+    D.docs.push(...items.map(d=>({id:d.id,name:d.name,ext:d.ext,type:d.type,person:d.person||null,note:'',mime:d.mime,size:d.size,pages:d.pages,added:new Date().toISOString(),expiry:d.type==='pay'?null:d.expiry||null,period:d.type==='pay'?d.period||null:null,read:true})));texts=null;
+    if(!await save()){await enter();return}
+    home();after(items)};
+  if(one)return show(`${top_(L.impT(1))}<div class="scroll"><div class="wrap" style="padding-top:0">${picker(st,true)}</div></div><div class="foot">${btn('go',L.store)}</div>`,{back:quit,...picks(st,()=>importForm(items)),go},quit);
+  const again=()=>importForm(items),all=picks(st,()=>{items.forEach(d=>d.person=st.person);again()});
+  show(`${top_(L.impT(items.length))}<div class="scroll"><div class="wrap" style="padding-top:0"><p style="margin-top:14px">${L.listH}</p>${items.map((d,i)=>`<button class="row" data-a="it:${i}"><span class="th" style="flex:none">${svg(d.type)}</span><span><b>${esc(d.name)}</b><small>${[esc(tName(typeOf(d))),d.person&&esc(d.person),d.type==='pay'?d.period&&month(d.period):d.expiry&&until(d.expiry)].filter(Boolean).join(' · ')}</small></span>${svg('pen')}</button>`).join('')}${people(st)}</div></div><div class="foot">${btn('go',L.store)}</div>`,
+  {back:quit,np:all.np,pe:(v,b)=>{all.pe(v,b);items.forEach(d=>d.person=st.person);again()},go,it:i=>{const d=items[i],edit=()=>show(`${top_(L.edit)}<div class="scroll"><div class="wrap" style="padding-top:0">${picker(d,true)}</div></div><div class="foot">${btn('ok',L.ok)}</div>`,{back:again,...picks(d,edit),ok:()=>{grab(d);again()}},again);edit()}},quit)}
+/* Après le rangement : original à supprimer, puis date proche, puis autorisation des rappels. */
+async function after(items){
+  const ask3=()=>{const d=items.find(d=>d.type!=='pay'&&d.expiry&&near(d.expiry));if(d)sheet(`<h2>${esc(d.name)}</h2><p>${d.expiry<iso(new Date())?L.nowX(day(d.expiry)):L.nowB(day(d.expiry))}</p>${btn('n','OK')}`,{n:()=>{closeSheet();askNotify()}});else askNotify()};
+  const askNotify=()=>{if(D.asked||!D.docs.some(d=>d.expiry))return;D.asked=true;save(false);sheet(`<h2>${L.ntT}</h2><p>${L.ntB}</p>${btn('y',L.yes)}${btn('close',L.later,'alt')}`,{y:()=>{closeSheet();call('askNotify')}})};
+  const files=items.filter(d=>d.file!==undefined),del=files.filter(d=>d.deletable).map(d=>d.file);toast(L.done(items.length));
+  if(!files.length)return ask3();
+  if(!del.length){call('dropPending');sheet(`<h2>${L.done(items.length)}</h2><p>${L.manual}</p>${btn('n','OK')}`,{n:()=>{closeSheet();ask3()}});return}
+  sheet(`<h2>${L.delT}</h2><p>${L.delB(del.length)}</p>${btn('y',del.length>1?L.delYn:L.delY)}${btn('n',L.keep,'alt')}`,{n:()=>{closeSheet();call('dropPending');ask3()},y:async()=>{closeSheet();let ok=true;for(const i of del)ok=(await call('deleteOriginal',{i})).ok&&ok;call('dropPending');toast(ok?L.delDone:L.delNo);ask3()}})}
+
+/* ---------- Scan ---------- */
+async function scan(type,more){const r=await call('scan',{more:!!more});const n=await call('scanInfo');if(!n.ok)return;if(!n.count)return;if(r.why==='cancel'&&!more){call('scanDrop');return}if(r.why&&r.why!=='cancel')return toast(L.fail);scanPage(n.count-1,n.count,type)}
+async function scanPage(i,n,type){
+  const v=await busy('',call('scanView',{i}));if(!v.ok)return toast(L.fail);
+  const quit=()=>ask(L.dropT,L.dropB,L.dropY,()=>{call('scanDrop');home()},'del'),again=()=>scanPage(i,n,type),edit=async a=>{await busy('',call('scanEdit',{i,...a}));again()};
+  const tool=(k,g,t,p)=>`<button data-a="${k}" ${p===undefined?'':`aria-pressed="${p}"`}>${svg(g)}${t}</button>`;
+  show(`${top_(L.scan)}<div id="shot"><img alt="" src="data:image/jpeg;base64,${v.jpeg}"></div>${n>1?`<div class="pn"><button class="ic" data-a="go:${i-1}" ${i?'':'disabled'} aria-label="${L.prev}">${svg('back')}</button>${L.pageN(i+1,n)}<button class="ic" data-a="go:${i+1}" ${i<n-1?'':'disabled'} aria-label="${L.nextP}">${svg('fwd')}</button></div>`:''}
+  <div class="tools">${tool('crop','crop',L.crop)}${tool('turn','turn',L.turn)}${tool('net','sun',L.net,v.clean)}${tool('page','plus',L.page)}${tool('del','trash',L.del)}</div><div class="foot">${btn('ok',L.next)}</div>`,
+  {back:quit,go:k=>scanPage(+k,n,type),turn:()=>edit({turn:true}),net:()=>edit({clean:!v.clean}),page:()=>scan(type,true),crop:()=>scanCrop(i,again),
+   del:()=>n===1?quit():call('scanEdit',{i,remove:true}).then(()=>scanPage(Math.max(0,i-1),n-1,type)),
+   ok:async()=>{const r=await busy(L.reading,call('scanStore'));if(!r.ok)return toast(L.fail);const q=await busy(L.reading,call('read',{id:r.id,mime:r.mime}));importForm([suggest({id:r.id,mime:r.mime,size:r.size,pages:r.pages,ext:'.pdf'},'',q.text||'',type)])}},quit)}
+async function scanCrop(i,done){
+  const v=await busy('',call('scanView',{i,raw:true}));if(!v.ok)return toast(L.fail);const c=v.corners;
+  show(`${top_(L.crop)}<div id="shot"><img id="im" alt="" src="data:image/jpeg;base64,${v.jpeg}"><svg id="ov" aria-hidden="true"></svg></div><p style="text-align:center;padding:8px 16px 0">${L.cropH}</p><div class="foot">${btn('ok',L.ok)}</div>`,{back:done,ok:async()=>{const r=await call('scanEdit',{i,corners:c});if(!r.ok)return toast(L.badCorners);done()}},done);
+  const im=$('im'),S_=$('shot');await im.decode();
+  const box=()=>{const a=im.getBoundingClientRect(),b=S_.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height,l:b.left,t:b.top}};
+  const draw=()=>{const b=box(),p=[0,1,2,3].map(k=>[b.x+c[2*k]*b.w,b.y+c[2*k+1]*b.h]);$('ov').innerHTML=`<polygon points="${p.map(q=>q.join()).join(' ')}" fill="#1F5FE026" stroke="#1F5FE0" stroke-width="2.500"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="13" fill="#fff" stroke="#1F5FE0" stroke-width="4"/>`).join('')};draw();
+  let k=-1,dx=0,dy=0;S_.onpointerdown=e=>{const b=box(),x=e.clientX-b.l,y=e.clientY-b.t;let m=60;[0,1,2,3].forEach(j=>{const px=b.x+c[2*j]*b.w,py=b.y+c[2*j+1]*b.h,d=Math.hypot(px-x,py-y);if(d<m){m=d;k=j;dx=px-x;dy=py-y}});if(k>=0)S_.setPointerCapture(e.pointerId)};
+  S_.onpointermove=e=>{if(k<0)return;const b=box();c[2*k]=Math.max(0,Math.min(1,(e.clientX-b.l+dx-b.x)/b.w));c[2*k+1]=Math.max(0,Math.min(1,(e.clientY-b.t+dy-b.y)/b.h));draw()};S_.onpointerup=S_.onpointercancel=()=>k=-1}
 
 /* ---------- Lecture ---------- */
 const fileName=d=>d.name.replace(/[\\/:*?"<>|]/g,' ')+(d.ext||{'application/pdf':'.pdf','image/jpeg':'.jpg','image/png':'.png'}[d.mime]||'');
@@ -265,7 +368,7 @@ async function openDoc(id,from){
   const leave=()=>{call('close');from()},a={id,name:fileName(d),mime:d.mime};
   const share=()=>sheet(`<h2>${L.share}</h2><p>${L.shB}</p>${btn('y',L.share)}${btn('close',L.cancel,'alt')}`,{y:()=>{closeSheet();call('share',a)}});
   const row=(k,i,t)=>`<button class="row" data-a="${k}">${svg(i)}<span><b>${t}</b></span></button>`;
-  const more=()=>sheet(`<h2>${esc(d.name)}</h2><p>${[esc(tName(typeOf(d))),d.person&&esc(d.person),d.pages&&d.mime==='application/pdf'?L.pagesN(d.pages):'',weigh(d.size),day(d.added)].filter(Boolean).join(' · ')}</p>${d.note?`<p>${esc(d.note)}</p>`:''}${row('e','pen',L.edit)}${row('o','out',L.openW)}${row('c','save',L.copy)}${row('d','trash',L.del)}`,{
+  const more=()=>sheet(`<h2>${esc(d.name)}</h2><p>${[esc(tName(typeOf(d))),d.person&&esc(d.person),d.pages&&d.mime==='application/pdf'?L.pagesN(d.pages):'',weigh(d.size),day(d.added),d.type==='pay'?d.period&&month(d.period):d.expiry&&until(d.expiry)].filter(Boolean).join(' · ')}</p>${d.note?`<p>${esc(d.note)}</p>`:''}${row('e','pen',L.edit)}${row('o','out',L.openW)}${row('c','save',L.copy)}${row('d','trash',L.del)}`,{
     e:()=>{closeSheet();call('close');editDoc(d,from)},o:()=>{closeSheet();call('openWith',a)},c:async()=>{closeSheet();const q=await call('saveCopy',a);if(q.ok)toast(L.copied);else if(q.why!=='cancel')toast(L.fail)},
     d:()=>ask(L.delQ,L.delQb,L.del,async()=>{await call('close');D.docs=D.docs.filter(x=>x!==d);if(await save())await call('delete',{id});delete cache[id];from()},'del')});
   show(`${top_(d.name,ic('share','share',L.share)+ic('more','more',L.more))}<div id="pages"><div id="sheetw"></div></div>`,{back:leave,share,more,o:()=>call('openWith',a)},leave);
@@ -282,9 +385,10 @@ function zoom(P,W){let z=1,d0=0,z0=1,last=0;
   P.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();const t=e.touches;set(z0*dist(t)/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)}},{passive:false});
   P.addEventListener('touchend',()=>{d0=0});
   P.addEventListener('click',e=>{const n=Date.now();if(n-last<300){set(z>1?1:2.5,e.clientX,e.clientY);last=0}else last=n})}
-function editDoc(d,from,st){st=st||{name:d.name,type:typeOf(d).id,person:d.person,note:d.note||''};const q=()=>openDoc(d.id,from);
+function editDoc(d,from,st,check){st=st||{name:d.name,type:typeOf(d).id,person:d.person,note:d.note||'',expiry:d.expiry||d.hint,period:d.period,read:!d.expiry&&!!d.hint,sure:true};const q=check?from:()=>openDoc(d.id,from);
   show(`${top_(L.edit)}<div class="scroll"><div class="wrap" style="padding-top:0">${picker(st,true)}<h2>${L.noteF}</h2><input class="field" id="nt" autocomplete="off" maxlength="300" value="${esc(st.note)}" aria-label="${L.noteF}"></div></div><div class="foot">${btn('go',L.save)}</div>`,
-  {back:q,...picks(st,()=>editDoc(d,from,st)),go:async()=>{Object.assign(d,{name:$('nm').value.trim()||d.name,note:$('nt').value.trim(),type:st.type,person:st.person});await save();q()}},q)}
+  {back:q,...picks(st,()=>editDoc(d,from,st,check)),go:async()=>{grab(st);const fresh=st.type!=='pay'&&st.expiry&&st.expiry!==d.expiry;Object.assign(d,{name:st.name,note:st.note,type:st.type,person:st.person,expiry:st.type==='pay'?null:st.expiry||null,period:st.type==='pay'?st.period||null:null,hint:null});await save();q();if(fresh&&!check)after2(d)}},q)}
+const after2=d=>{if(near(d.expiry))sheet(`<h2>${esc(d.name)}</h2><p>${d.expiry<iso(new Date())?L.nowX(day(d.expiry)):L.nowB(day(d.expiry))}</p>${btn('close','OK')}`);else if(!D.asked){D.asked=true;save(false);sheet(`<h2>${L.ntT}</h2><p>${L.ntB}</p>${btn('y',L.yes)}${btn('close',L.later,'alt')}`,{y:()=>{closeSheet();call('askNotify')}})}};
 
 /* ---------- Réglages ---------- */
 function settings(){
@@ -293,7 +397,7 @@ function settings(){
   ${S.bio?`<button class="row" role="switch" aria-checked="${!!S.bioOn}" data-a="bio">${svg('bio')}<span><b>${L.bio}</b></span><span class="sw" style="flex:none"></span></button>`:''}
   ${row('code','lock',L.chCode)}${row('delay','clock',L.delay,L['d'+(S.delay||0)])}${row('rec','key',L.newRec)}
   <h2>${L.bk}</h2>${row('exp','save',L.exp,D.lastExport?L.expAt(day(D.lastExport)):L.expNever)}
-  <h2>${L.org}</h2>${row('people','people',L.people,D.people.map(esc).join(', '))}${row('types','other',L.types)}<p style="margin-top:24px;font-size:14px">${L.about}<br>Version 1.0</p></div></div>`,{
+  <h2>${L.org}</h2>${row('people','people',L.people,D.people.map(esc).join(', '))}${row('types','other',L.types)}<p style="margin-top:24px;font-size:14px">${L.about}<br>Version 1.1</p></div></div>`,{
     back:home,bio:async(_,b)=>{await setBio(!S.bioOn);b.setAttribute('aria-checked',!!S.bioOn)},
     code:()=>{let cur;askCode(L.cur,settings,async c=>{const r=await call('checkCode',{code:c});if(r.ok){cur=c;chooseCode(L.newCode,async n=>{const q=await busy('',call('changeCode',{current:cur,code:n}));settings();toast(q.ok?L.chDone:L.fail)},settings)}return r})},
     delay:()=>sheet(`<h2>${L.delay}</h2>`+[0,60,300].map(s=>btn('s:'+s,L['d'+s],(S.delay||0)===s?'':'alt')).join(''),{s:async v=>{const r=await call('delay',{seconds:+v});if(r.ok)S.delay=+v;settings()}}),

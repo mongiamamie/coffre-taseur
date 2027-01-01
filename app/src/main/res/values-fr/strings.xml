@@ -3,4 +3,16 @@
     <string name="app_name">Coffre Taseur</string>
     <string name="bio_title">Ouvrir votre coffre</string>
     <string name="bio_code">Utiliser le code</string>
+    <string name="scan_cancel">Annuler</string>
+    <string name="scan_light">Lumière</string>
+    <string name="scan_hint">Posez le document sur un fond sombre</string>
+    <string name="scan_shoot">Prendre la photo</string>
+    <string name="scan_done">Terminé (%1$d)</string>
+    <string name="scan_denied">Autorisez l’appareil photo dans les réglages de l’application pour scanner.</string>
+    <string name="scan_failed">La photo a échoué. Réessayez.</string>
+    <string name="due_channel">Dates d’expiration</string>
+    <string name="due_one">Un document expire dans 3 mois</string>
+    <string name="due_many">Des documents expirent bientôt</string>
+    <string name="due_soon">Un document expire bientôt</string>
+    <string name="due_open">Ouvrez votre coffre pour le voir.</string>
 </resources>
