@@ -16,10 +16,13 @@ for i,b in enumerate(objs): x.append(len(o));o+=b"%d 0 obj"%(i+1)+b+b"endobj\n"
 s=len(o);o+=b"xref\n0 6\n0000000000 65535 f \n"+b"".join(b"%010d 00000 n \n"%v for v in x)+b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF"%s
 open("payslip.pdf","wb").write(o)
 PY
+# L'émulateur est lent : on attend qu'il soit calme et on masque les messages « ne répond pas » des autres applications.
+adb shell settings put global hide_error_dialogs 1; adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 20
 adb install -r apk/app-debug.apk || exit 1
 adb push payslip.pdf /sdcard/Download/payslip.pdf; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null; sleep 3
-adb logcat -c; adb shell am start -W -n $P/.MainActivity
-wait_ui "Create my vault" && ok "bienvenue affichée" || { ko "bienvenue non affichée"; adb logcat -d | grep -iE 'chromium|coffretaseur|AndroidRuntime' | tail -40; exit 1; }
+adb logcat -c
+for i in 1 2 3; do adb shell am start -W -n $P/.MainActivity; sleep 8; adb shell dumpsys window | grep mCurrentFocus | grep -q $P && break; adb shell input keyevent 4; done
+wait_ui "Create my vault" && ok "bienvenue affichée" || { ko "bienvenue non affichée"; adb logcat -d | grep -iE 'chromium|coffretaseur|FATAL|am_' | grep -v AppsFilter | tail -50; exit 1; }
 tap "Create my vault"; code 482915; code 482915
 wait_ui "Your recovery key" && ok "clé de secours affichée" || ko "pas de clé de secours"
 KEYS=($(ui | grep -o 'text="[0-9A-Z]\{4\}"' | cut -d'"' -f2)); echo "groupes lus : ${#KEYS[@]}"
