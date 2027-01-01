@@ -2,11 +2,12 @@
 # Test sur émulateur : création, import, lecture, verrouillage, réouverture. Les captures sont noires : c'est voulu.
 P=io.github.isaacbentura.coffretaseur; N=0; mkdir -p tests/out
 ok(){ echo "::notice title=ok::$1"; }
-ko(){ echo "::error title=RATE::$1"; exit 1; }
+diag(){ echo "--- écran"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | tail -40; adb logcat -d | grep -E 'ANR in|Reason:|chromium|Input dispatching' | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
+ko(){ diag; echo "::error title=RATE::$1"; exit 1; }
 ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
-wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; echo "--- attendu : $1"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | tail -40; adb logcat -d | grep -E 'ANR in|Reason:|chromium|Input dispatching' | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; return 1; }
+wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; return 1; }
 at(){ grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '; }
-tap(){ local b; b=$(ui | at "$1"); [ -z "$b" ] && { ko "bouton introuvable : $1"; return 1; }; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; }
+tap(){ local b; b=$(ui | at "$1"); [ -z "$b" ] && ko "bouton introuvable : $1"; set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; }
 code(){ local u d b; u=$(ui); for d in $(echo "$1" | grep -o .); do b=$(echo "$u" | at "$d"); set -- $b; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); done; sleep 1; tap Confirm; }
 
 python3 - <<'PY'
