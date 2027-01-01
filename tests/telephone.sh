@@ -54,8 +54,7 @@ wait_ui "Enter your code" && ok "verrouillé en quittant" || ko "non verrouillé
 code 111222; wait_ui "Wrong code" && ok "mauvais code refusé" || ko "mauvais code non signalé"
 code 482915; wait_ui "Payslips" && ok "réouvert avec le code" || ko "non réouvert"
 adb logcat -d | grep -E "chromium.*Uncaught" && ko "erreur dans la page"; crashed && ko "plantage" || ok "aucun plantage"
-tap "Payslips[^\"]*"; tap "payslip [^\"]*"; wait_ui "More"; tap "Share"; sleep 1
-B=$(ui | grep -o 'text="Share"[^>]*bounds="[^"]*"' | tail -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 5
+tap "Payslips[^\"]*"; tap "payslip [^\"]*"; wait_ui "More"; tap "Share"; sleep 1; tap "Share as it is"; sleep 5
 adb shell dumpsys activity activities | grep -qi chooser && ok "fenêtre de partage ouverte" || ko "partage non ouvert"
 # Étape 2 : date d'expiration, rappel, scan
 adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "Enter your code"; code 482915; wait_ui "Add a document"
@@ -73,6 +72,20 @@ tap Whiten; sleep 2; tap Crop; wait_ui "Place the 4 points" && ok "recadrage ouv
 tap Continue; wait_ui "Store in the vault" && ok "scan transformé en PDF" || ko "scan non transformé"; tap "Store in the vault"; wait_ui "Document stored\|Add a document"
 adb shell content query --uri content://media/external/images/media --projection _id | grep -q "No result" && ok "aucune photo dans la galerie" || ko "photo laissée dans la galerie"
 adb shell "run-as $P grep -rlE 'SECRETE|payslip|NATIONALE|IDENTITE' files cache shared_prefs app_webview no_backup databases" 2>/dev/null | grep . && ko "texte lisible trouvé" || ok "texte lu : rien de lisible hors du coffre"
+
+# Étape 3 : glisser d'un document à l'autre, filigrane et dossier
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "Enter your code"; code 482915; wait_ui "Add a document"
+S=$(ui | grep -o 'class="android.widget.EditText"[^>]*bounds="[^"]*"' | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $S; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 1; adb shell input text "a"; sleep 4; adb shell input keyevent 111; sleep 2
+tap "card [^\"]*"; wait_ui "More"; ui | grep -qE 'text="[0-9] / [2-9]"' && ok "position dans la liste" || ko "pas de position dans la liste"
+T1=$(ui | grep -oE 'text="[0-9] / [2-9]"'); case "$T1" in *'"1 /'*) adb shell input swipe 900 1200 150 1220 200;; *) adb shell input swipe 150 1200 900 1220 200;; esac; sleep 3
+T2=$(ui | grep -oE 'text="[0-9] / [2-9]"'); [ -n "$T2" ] && [ "$T1" != "$T2" ] && ok "document suivant avec le doigt : $T1 puis $T2" || ko "glisser sans effet : $T1 $T2"
+adb shell input keyevent 4; sleep 2; adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity; wait_ui "Enter your code"; code 482915; wait_ui "Add a document"
+tap "File"; wait_ui "in the order you want"; tap "payslip [^\"]*"; tap "card [^\"]*"; tap "Continue with 2 documents"; wait_ui "Watermark" && ok "dossier ouvert" || ko "dossier non ouvert"; sleep 2
+tap "Save a copy"; wait_ui 'text="SAVE"\|text="Save"' || ko "emplacement non proposé"; ui | grep -q 'text="SAVE"' && tap SAVE || tap Save; sleep 6
+adb shell ls /sdcard/Download; F=$(adb shell ls /sdcard/Download | grep -i '^File' | head -1 | tr -d '\r'); [ -n "$F" ] && ok "dossier enregistré : $F" || ko "dossier non enregistré"
+adb pull "/sdcard/Download/$F" tests/out/dossier.pdf; head -c 5 tests/out/dossier.pdf | grep -q PDF && grep -ac '/Type/Page/' tests/out/dossier.pdf | grep -q '^2$' && ok "PDF de 2 pages" || ko "PDF incorrect"
+sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; pdftoppm -r 50 -png tests/out/dossier.pdf tests/out/dossier && ls -l tests/out/dossier*; echo "IMAGE1 $(pdftoppm -r 42 -jpeg -singlefile tests/out/dossier.pdf - 2>/dev/null | base64 -w0) FIN1"
+crashed && ko "plantage" || ok "aucun plantage à l'étape 3"
 adb shell input keyevent 3; adb shell settings put global auto_time 0
 T=$(date -d "$E -3 months +1 day" +%m%d1200%Y); adb shell date $T; sleep 3
 adb shell cmd jobscheduler run -f $P 1; sleep 5

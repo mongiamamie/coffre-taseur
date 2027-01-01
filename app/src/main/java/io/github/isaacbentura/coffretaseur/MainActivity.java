@@ -323,7 +323,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void call(int id, String method, String args) {
             if (born != epoch) return;
-            (method.equals("read") ? slow : work).execute(() -> {
+            (method.equals("read") || method.equals("bundle") ? slow : work).execute(() -> {
                 if (born != epoch) return;
                 JSONObject r;
                 try {
@@ -434,7 +434,7 @@ public class MainActivity extends Activity {
                 JSONArray docs = new JSONObject(json).getJSONArray("docs");
                 Set<String> ids = new HashSet<>();
                 for (int i = 0; i < docs.length(); i++) ids.add(docs.getJSONObject(i).getString("id"));
-                vault.clean(ids);
+                vault.clean(ids, 15 * 60_000); // un partage peut être encore en cours de lecture
                 return ok().put("index", json);
             }
             case "saveIndex":
@@ -514,6 +514,19 @@ public class MainActivity extends Activity {
                 }
                 return ok().put("texts", all);
             }
+            case "bundlePage": {
+                open();
+                Viewer v = new Viewer(this, vault.read(a.getString("id")), a.getString("mime"));
+                try {
+                    if (v.pages() == 0) return no("page");
+                    return ok().put("jpeg", b64(Scan.jpeg(Watermark.draw(v.bitmap(0, 1000), a.getString("mark")), 80)));
+                } finally {
+                    v.close();
+                }
+            }
+            case "bundle":
+                open();
+                return bundle(a.getJSONArray("docs"), a.getString("mark"));
             case "reminders":
                 open();
                 ReminderJob.sync(this, a.getJSONArray("list"));
@@ -682,6 +695,34 @@ public class MainActivity extends Activity {
             throw e;
         }
         return ok().put("id", id).put("size", size).put("mime", mime).put("pages", pages);
+    }
+
+    // --- Dossier à envoyer ---
+
+    /** Réunit les documents en un seul PDF, chiffré dans le coffre le temps du partage. */
+    private JSONObject bundle(JSONArray docs, String mark) throws Exception {
+        List<byte[]> images = new ArrayList<>();
+        List<int[]> sizes = new ArrayList<>();
+        for (int i = 0; i < docs.length(); i++) {
+            JSONObject d = docs.getJSONObject(i);
+            Viewer v = new Viewer(this, vault.read(d.getString("id")), d.getString("mime"));
+            try {
+                if (v.pages() == 0) return no("page").put("i", i);
+                if (images.size() + v.pages() > 150) return no("long");
+                for (int n = 0; n < v.pages(); n++) {
+                    boolean wide = v.kind.equals("pdf") && v.ratios.getDouble(n) < 1;
+                    Bitmap b = Watermark.draw(v.bitmap(n, wide ? 2100 : 1500), mark);
+                    sizes.add(new int[]{b.getWidth(), b.getHeight()});
+                    images.add(Scan.jpeg(b, 80));
+                    b.recycle();
+                }
+            } finally {
+                v.close();
+            }
+        }
+        String id = Vault.newId();
+        long size = vault.write(id, new ByteArrayInputStream(Imaging.pdf(images, sizes)), MAX_DOC);
+        return ok().put("id", id).put("size", size).put("pages", images.size());
     }
 
     // --- Lecture du texte, sur le téléphone ---

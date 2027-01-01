@@ -188,14 +188,16 @@ final class Vault {
         }
     }
 
-    /** Efface les restes d'un import interrompu. À n'appeler qu'avec un index lu correctement. */
-    void clean(Set<String> keep) {
+    /** Efface les restes d'un import interrompu et les dossiers déjà partagés. À n'appeler qu'avec un index lu correctement. */
+    void clean(Set<String> keep, long olderThanMs) {
         File[] all = dir.listFiles();
         if (all == null) return;
         for (File f : all) {
             String n = f.getName();
             boolean blob = n.matches("[a-f0-9]{32}(\\.[vt])?");
-            if (n.endsWith(".tmp") || blob && !keep.contains(n.substring(0, 32))) f.delete();
+            if (n.endsWith(".tmp") || blob && !keep.contains(n.substring(0, 32))) {
+                if (f.lastModified() <= System.currentTimeMillis() - olderThanMs) f.delete();
+            }
         }
     }
 

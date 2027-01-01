@@ -86,7 +86,7 @@ public class CoffreTest {
         Files.write(bf.toPath(), Arrays.copyOf(orig, 20 + 2 * (c + 16))); ok(fails(() -> w.read(big)), "fichier tronqué : détecté");
         Files.copy(new File(dir, mid).toPath(), bf.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); ok(fails(() -> w.read(big)), "fichiers échangés : détecté");
         ok(fails(() -> w.read("../coffre/index")), "chemin piégé refusé");
-        w.clean(Collections.singleton(text)); ok(w.has(text) && !w.has(mid) && w.readIndex() != null, "nettoyage des restes d'import");
+        w.clean(Collections.singleton(text), 3600_000); ok(w.has(mid), "dossier en cours de partage conservé"); w.clean(Collections.singleton(text), 0); ok(w.has(text) && !w.has(mid) && w.readIndex() != null, "nettoyage des restes d'import");
         byte[] mk = w.exportKey(); w.lock(); ok(w.unlockWithKey(mk) && !new Vault(dir, tel).unlockWithKey(new byte[32]), "ouverture par empreinte");
         // Scan : feuille claire inclinée sur une table sombre
         int W = 240, H = 320; double[] q = {50, 40, 200, 60, 190, 280, 35, 260}; int[] px = new int[W * H];
