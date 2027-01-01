@@ -35,7 +35,7 @@ tap "payslip.pdf"; wait_ui "Store in the vault" && ok "document choisi" || ko "d
 tap "Store in the vault"; wait_ui "Delete the original?" && ok "document chiffré et vérifié" || ko "document non rangé"
 tap "Delete the original"; sleep 3
 adb shell ls /sdcard/Download | grep -q payslip && ko "original toujours là" || ok "original supprimé du téléphone"
-tap "Payslips" ; tap "payslip"; wait_ui "More" || ko "document non ouvert"; sleep 3; ui | grep -q "No preview" && ko "PDF sans aperçu" || ok "PDF affiché"
+tap "Payslips[^\"]*" ; tap "payslip [^\"]*"; wait_ui "More" || ko "document non ouvert"; sleep 3; ui | grep -q "No preview" && ko "PDF sans aperçu" || ok "PDF affiché"
 adb logcat -d | grep -q "FATAL EXCEPTION" && ko "plantage" || ok "document ouvert sans plantage"
 adb shell run-as $P ls -l files/coffre
 adb shell "run-as $P grep -rl 'SECRETE\|payslip' files cache shared_prefs app_webview" | grep . && ko "texte lisible trouvé dans les fichiers de l'application" || ok "aucun texte lisible dans les fichiers"
@@ -45,7 +45,7 @@ wait_ui "Enter your code" && ok "verrouillé en quittant" || ko "non verrouillé
 code 111222; wait_ui "Wrong code" && ok "mauvais code refusé" || ko "mauvais code non signalé"
 code 482915; wait_ui "Payslips" && ok "réouvert avec le code" || ko "non réouvert"
 CR=$(adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*Uncaught" | head -3); [ -z "$CR" ] && ok "aucun plantage" || ko "$CR"
-tap "Payslips"; tap "payslip"; wait_ui "More"; tap "Share"; sleep 1
+tap "Payslips[^\"]*"; tap "payslip [^\"]*"; wait_ui "More"; tap "Share"; sleep 1
 B=$(ui | grep -o 'text="Share"[^>]*bounds="[^"]*"' | tail -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 5
 adb shell dumpsys activity activities | grep -qi chooser && ok "fenêtre de partage ouverte" || ko "partage non ouvert"
 exit $N
