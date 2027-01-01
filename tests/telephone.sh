@@ -2,8 +2,10 @@
 # Test sur émulateur : création, import, lecture, verrouillage, réouverture. Les captures sont noires : c'est voulu.
 P=io.github.isaacbentura.coffretaseur; N=0; mkdir -p tests/out
 ok(){ echo "::notice title=ok::$1"; }
-diag(){ echo "--- écran"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | tail -40; adb logcat -d | grep -E 'ANR in|Reason:|cr_|chromium:|Input dispatching' | grep -v nativeloader | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
+diag(){ echo "--- écran"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | grep -A25 "Process: $P"; adb logcat -d | grep -E 'ANR in|Reason:|cr_|chromium:|Input dispatching' | grep -v nativeloader | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
 ko(){ diag; echo "::error title=RATE::$1"; exit 1; }
+# Seulement notre application : l'outil de test plante parfois lui-même.
+crashed(){ adb logcat -d | grep -A12 "Process: $P"; }
 ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; return 1; }
 at(){ grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '; }
@@ -43,7 +45,7 @@ tap "Store in the vault"; wait_ui "Delete the original?" && ok "document chiffr�
 tap "Delete the original"; sleep 3
 adb shell ls /sdcard/Download | grep -q payslip && ko "original toujours là" || ok "original supprimé du téléphone"
 tap "Payslips[^\"]*" ; tap "payslip [^\"]*"; wait_ui "More" || ko "document non ouvert"; sleep 3; ui | grep -q "No preview" && ko "PDF sans aperçu" || ok "PDF affiché"
-adb logcat -d | grep -q "FATAL EXCEPTION" && ko "plantage" || ok "document ouvert sans plantage"
+crashed && ko "plantage" || ok "document ouvert sans plantage"
 adb shell run-as $P ls -l files/coffre
 adb shell "run-as $P grep -rl 'SECRETE\|payslip' files cache shared_prefs app_webview" | grep . && ko "texte lisible trouvé dans les fichiers de l'application" || ok "aucun texte lisible dans les fichiers"
 adb exec-out screencap -p > tests/out/capture-noire.png
@@ -51,7 +53,7 @@ adb shell input keyevent 3; sleep 3; adb shell am start -W -n $P/.MainActivity
 wait_ui "Enter your code" && ok "verrouillé en quittant" || ko "non verrouillé en quittant"
 code 111222; wait_ui "Wrong code" && ok "mauvais code refusé" || ko "mauvais code non signalé"
 code 482915; wait_ui "Payslips" && ok "réouvert avec le code" || ko "non réouvert"
-CR=$(adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*Uncaught" | head -3); [ -z "$CR" ] && ok "aucun plantage" || ko "$CR"
+adb logcat -d | grep -E "chromium.*Uncaught" && ko "erreur dans la page"; crashed && ko "plantage" || ok "aucun plantage"
 tap "Payslips[^\"]*"; tap "payslip [^\"]*"; wait_ui "More"; tap "Share"; sleep 1
 B=$(ui | grep -o 'text="Share"[^>]*bounds="[^"]*"' | tail -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 5
 adb shell dumpsys activity activities | grep -qi chooser && ok "fenêtre de partage ouverte" || ko "partage non ouvert"
@@ -75,5 +77,5 @@ adb shell input keyevent 3; adb shell settings put global auto_time 0
 T=$(date -d "$E -3 months +1 day" +%m%d1200%Y); adb shell date $T; sleep 3
 adb shell cmd jobscheduler run -f $P 1; sleep 5
 adb shell dumpsys notification --noredact | grep -q "A document expires in 3 months" && ok "notification 3 mois avant" || { adb shell date; ko "pas de notification"; }
-adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep . && ko "plantage" || ok "aucun plantage à l'étape 2"
+crashed && ko "plantage" || ok "aucun plantage à l'étape 2"
 exit $N
