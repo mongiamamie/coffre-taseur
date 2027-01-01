@@ -84,7 +84,7 @@ tap "File"; wait_ui "in the order you want"; tap "payslip [^\"]*"; tap "card [^\
 tap "Save a copy"; wait_ui 'text="SAVE"\|text="Save"' || ko "emplacement non proposé"; ui | grep -q 'text="SAVE"' && tap SAVE || tap Save; sleep 6
 adb shell ls /sdcard/Download; F=$(adb shell ls /sdcard/Download | grep -i '^File' | head -1 | tr -d '\r'); [ -n "$F" ] && ok "dossier enregistré : $F" || ko "dossier non enregistré"
 adb pull "/sdcard/Download/$F" tests/out/dossier.pdf; head -c 5 tests/out/dossier.pdf | grep -q PDF && grep -ac '/Type/Page/' tests/out/dossier.pdf | grep -q '^2$' && ok "PDF de 2 pages" || ko "PDF incorrect"
-sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; pdftoppm -r 50 -png tests/out/dossier.pdf tests/out/dossier && ls -l tests/out/dossier*; echo "IMAGE1 $(pdftoppm -r 42 -jpeg -singlefile tests/out/dossier.pdf - 2>/dev/null | base64 -w0) FIN1"
+sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1; pdftoppm -r 50 -png tests/out/dossier.pdf tests/out/dossier && ls -l tests/out/dossier*; pdftoppm -r 60 -jpeg -singlefile tests/out/dossier.pdf tests/out/vue; base64 -w 300 tests/out/vue.jpg | sed "s/^/IMG:/"
 crashed && ko "plantage" || ok "aucun plantage à l'étape 3"
 adb shell input keyevent 3; adb shell settings put global auto_time 0
 T=$(date -d "$E -3 months +1 day" +%m%d1200%Y); adb shell date $T; sleep 3
