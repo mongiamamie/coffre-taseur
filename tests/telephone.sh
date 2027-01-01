@@ -2,7 +2,7 @@
 # Test sur émulateur : création, import, lecture, verrouillage, réouverture. Les captures sont noires : c'est voulu.
 P=io.github.isaacbentura.coffretaseur; N=0; mkdir -p tests/out
 ok(){ echo "::notice title=ok::$1"; }
-diag(){ echo "--- écran"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | tail -40; adb logcat -d | grep -E 'ANR in|Reason:|chromium|Input dispatching' | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
+diag(){ echo "--- écran"; ui | grep -o 'text="[^"]\+"' | head -40 | tr '\n' ' '; echo; adb logcat -b events -d | grep -E 'am_(anr|kill|proc_died|crash|finish)|wm_(finish|destroy)' | grep -E "$P|anr" | tail; adb logcat -b crash -d | tail -40; adb logcat -d | grep -E 'ANR in|Reason:|cr_|chromium:|Input dispatching' | grep -v nativeloader | tail -15; adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; }
 ko(){ diag; echo "::error title=RATE::$1"; exit 1; }
 ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml; }
 wait_ui(){ for i in $(seq 1 15); do ui | grep -q "$1" && return 0; sleep 2; done; return 1; }
@@ -30,11 +30,12 @@ KEYS=($(ui | grep -o 'text="[0-9A-Z]\{4\}"' | cut -d'"' -f2)); echo "groupes lus
 tap "I.ve written it down"; sleep 1
 G=$(ui | grep -o 'group [1-6]' | head -1 | grep -o '[1-6]'); adb shell input text "${KEYS[$((G-1))]}"; sleep 1; adb shell input keyevent 111; sleep 1; tap Continue
 wait_ui "Your vault is ready" && ok "coffre créé" || ko "coffre non créé"
-ID=$(adb shell content query --uri content://media/external/file --projection _id:_display_name | grep payslip.pdf | head -1 | grep -o '_id=[0-9]*' | cut -d= -f2); echo "fichier $ID"
-adb shell am start -W -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/file/$ID --grant-read-uri-permission -n $P/.MainActivity
-wait_ui "Store in the vault" && ok "document reçu d'une autre application" || ko "document non reçu"
-tap "Store in the vault"; wait_ui "Document stored" && ok "document chiffré" || ko "document non rangé"
-tap OK; tap "Payslips" ; tap "payslip"; sleep 4; ui > tests/out/lecture.xml
+tap "Add a document"; wait_ui "payslip.pdf" && ok "sélecteur de fichiers ouvert" || ko "fichier absent du sélecteur"
+tap "payslip.pdf"; wait_ui "Store in the vault" && ok "document choisi" || ko "document non reçu"
+tap "Store in the vault"; wait_ui "Delete the original?" && ok "document chiffré et vérifié" || ko "document non rangé"
+tap "Delete the original"; sleep 3
+adb shell ls /sdcard/Download | grep -q payslip && ko "original toujours là" || ok "original supprimé du téléphone"
+tap "Payslips" ; tap "payslip"; wait_ui "More" || ko "document non ouvert"; sleep 3; ui | grep -q "No preview" && ko "PDF sans aperçu" || ok "PDF affiché"
 adb logcat -d | grep -q "FATAL EXCEPTION" && ko "plantage" || ok "document ouvert sans plantage"
 adb shell run-as $P ls -l files/coffre
 adb shell "run-as $P grep -rl 'SECRETE\|payslip' files cache shared_prefs app_webview" | grep . && ko "texte lisible trouvé dans les fichiers de l'application" || ok "aucun texte lisible dans les fichiers"
@@ -44,4 +45,7 @@ wait_ui "Enter your code" && ok "verrouillé en quittant" || ko "non verrouillé
 code 111222; wait_ui "Wrong code" && ok "mauvais code refusé" || ko "mauvais code non signalé"
 code 482915; wait_ui "Payslips" && ok "réouvert avec le code" || ko "non réouvert"
 CR=$(adb logcat -d | grep -E "FATAL EXCEPTION|chromium.*Uncaught" | head -3); [ -z "$CR" ] && ok "aucun plantage" || ko "$CR"
+tap "Payslips"; tap "payslip"; wait_ui "More"; tap "Share"; sleep 1
+B=$(ui | grep -o 'text="Share"[^>]*bounds="[^"]*"' | tail -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); set -- $B; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 5
+adb shell dumpsys activity activities | grep -qi chooser && ok "fenêtre de partage ouverte" || ko "partage non ouvert"
 exit $N
